@@ -8,7 +8,6 @@ from unittest.mock import patch
 from urllib.parse import urlencode
 from uuid import uuid4
 
-from django.core.cache import caches
 from django.db import transaction
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
@@ -28,7 +27,7 @@ from payments.models import Payment, PaymentCreationStatus
 from payments.services import PaymentError, create_payment_for_order, process_callback
 from payments.tests import PaymentFixtureMixin
 from payments.torobpay_services import (
-    RemoteEvidence, bind_recovered_token, cancel_payment, inspect_payment, reconcile_payment, update_payment,
+    RemoteEvidence, _claim, bind_recovered_token, cancel_payment, inspect_payment, reconcile_payment, update_payment,
 )
 from payments.torobpay_test_support import CPGHTTPStubMixin, TOROBPAY_TEST_SETTINGS
 from products.models import Category, Discount, Product
@@ -46,6 +45,13 @@ class CPGTestCase(PaymentFixtureMixin, CPGHTTPStubMixin, TestCase):
     def pay(self, payment):
         self.outcome(payment, "W_FOR_VERIFY")
         return process_callback(payment, self.callback_data(payment))
+
+    def queue_callback(self, payment):
+        """An accepted return waits for an occupied read lease, then a timer."""
+        _claim(payment, "reconcile")
+        process_callback(payment, self.callback_data(payment))
+        Payment.objects.filter(pk=payment.pk).update(reconciliation_lease_expires_at=timezone.now() - timedelta(seconds=1))
+        return Payment.objects.get(pk=payment.pk)
 
     def use_quantity(self, quantity):
         cancel_order(self.order)
@@ -288,7 +294,8 @@ class CPGCallbackTests(CPGTestCase):
         self.assertEqual(operations, ["token", "status", "verify", "status", "settle", "status"])
         self.assertEqual(self.api_calls("verify")[0]["payload"], {"paymentToken": payment.provider_token})
         self.assertEqual(self.api_calls("settle")[0]["headers"]["Authorization"], "Bearer " + self.jwt)
-        self.assertEqual(payment.transaction_id, str(payment.request_id))
+        self.assertEqual(payment.transaction_id, self.remote[payment.provider_token]["providerTransactionId"])
+        self.assertNotEqual(payment.transaction_id, str(payment.request_id))
         self.assertIsNone(payment.gateway_paid_at)
         self.assertTrue(payment.order.is_paid)
         self.assertEqual(payment.metadata["verification"]["payment_time"]["source"], "server_confirmation_upper_bound")
@@ -302,14 +309,15 @@ class CPGCallbackTests(CPGTestCase):
         self.assertEqual(len(self.api_calls("settle")), 0)
 
     def test_failed_callback_cannot_override_authoritative_success(self):
-        self.outcome(self.payment, "W_FOR_VERIFY")
+        self.outcome(self.payment, "ONGOING")
         result = process_callback(self.payment, self.callback_data(self.payment, state="FAILED"))
         self.assertTrue(result.is_successful)
         self.assertTrue(result.order.is_paid)
 
     def test_verify_adapter_alone_returns_only_intermediate_pending_result(self):
         self.outcome(self.payment, "W_FOR_VERIFY")
-        result = TorobPayGateway().verify_payment(self.payment)
+        payment = self.queue_callback(self.payment)
+        result = TorobPayGateway().verify_payment(payment)
         self.assertFalse(result.successful)
         self.assertEqual(result.status, PaymentStatus.PENDING)
         self.assertFalse(Order.objects.get(pk=self.order.pk).is_paid)

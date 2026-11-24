@@ -1,6 +1,5 @@
 """Support commands, lost-operation recovery, settings and migration safety."""
 
-from copy import deepcopy
 from datetime import timedelta
 import gzip
 import hashlib
@@ -22,7 +21,7 @@ from django.test import SimpleTestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from orders.models import Order, OrderItem
+from orders.models import Order
 from payments.models import Payment
 from payments.services import PaymentError, cancel_order_with_payment, create_payment_for_order
 from payments.test_torobpay import CPGTestCase
@@ -57,6 +56,7 @@ class CPGOperationalTests(CPGTestCase):
     def test_normal_reconciliation_apply_uses_callback_policy_without_refund(self):
         payment = self.start()
         self.outcome(payment, "W_FOR_VERIFY")
+        payment = self.queue_callback(payment)
         output = io.StringIO()
         call_command("reconcile_torobpay_payments", payment_id=[payment.pk], apply=True, stdout=output)
         payment.refresh_from_db()
@@ -137,7 +137,7 @@ class CPGOperationalTests(CPGTestCase):
         self.assertEqual(self.variant.stock, 5)
 
     def test_generic_cancellation_service_uses_optional_provider_capability(self):
-        payment = self.pay(self.start())
+        self.pay(self.start())
         order = cancel_order_with_payment(self.order, actor=self.customer)
         self.assertEqual(order.status, "cancelled")
         self.assertEqual(len(self.api_calls("cancel")), 1)
@@ -207,7 +207,7 @@ class CPGOperationalTests(CPGTestCase):
         self.order.refresh_from_db()
         self.assertEqual(self.order.total, 550000)
         self.assertEqual(len(self.api_calls("update")), 1)
-        self.assertEqual(recovered.transaction_id, str(payment.request_id))
+        self.assertEqual(recovered.transaction_id, payment.transaction_id)
 
     def test_late_settled_receipt_can_be_explicitly_refunded_with_staff_state_evidence(self):
         payment = self.start()

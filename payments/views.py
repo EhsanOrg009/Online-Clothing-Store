@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import logging
+
 from django.contrib import messages
 from django.http import Http404, HttpResponseBadRequest, HttpResponseNotFound, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.csrf import csrf_exempt
@@ -18,6 +21,9 @@ from .gateways import PaymentGatewayError, get_gateway
 from .gateways.zibal import parse_callback
 from .models import Payment, PaymentCreationStatus
 from .services import PaymentError, process_callback
+
+
+logger = logging.getLogger(__name__)
 
 
 def _user_can_see(user, payment: Payment) -> bool:
@@ -85,6 +91,7 @@ service and displayed on the following GET instead.
     from .gateways.torobpay_data import CALLBACK_MAX_BYTES
     from .torobpay_services import handle_callback
 
+    received_at = timezone.now()
     try:
         length = request.META.get("CONTENT_LENGTH", "")
         if (request.content_type != "application/x-www-form-urlencoded" or request.GET
@@ -99,9 +106,10 @@ service and displayed on the following GET instead.
         for key, value in pairs:
             callback.appendlist(key, value)
     except (ValueError, UnicodeError):
+        logger.warning("TorobPay callback rejected correlation_id=%s reason=malformed_form", request_id)
         return HttpResponseBadRequest("درخواست بازگشت پرداخت معتبر نیست.")
     try:
-        payment = handle_callback(request_id, callback)
+        payment = handle_callback(request_id, callback, received_at=received_at)
     except PaymentError:
         return HttpResponseBadRequest("اطلاعات بازگشت پرداخت معتبر یا قابل تطبیق نیست.")
     if payment is None:

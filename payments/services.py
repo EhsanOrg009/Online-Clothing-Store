@@ -306,9 +306,12 @@ def potentially_successful_receipt(payment):
     history = metadata.get("verification_history", [])
     if isinstance(history, list):
         evidence.extend(entry.get("data") for entry in history if isinstance(entry, dict))
+    credit = metadata.get("torobpay", {}) if payment.gateway == "torobpay" else {}
     return bool(
         payment.status in (PaymentStatus.SUCCESSFUL, PaymentStatus.MANUAL_REVIEW)
         or payment.paid_at or payment.gateway_paid_at or payment.settle_confirmed_at
+        or (isinstance(credit, dict) and credit.get("callback_receipt")
+            and payment.status not in (PaymentStatus.FAILED, PaymentStatus.CANCELLED))
         or any(isinstance(record, dict) and (
             record.get("status") == 1 or record.get("successful") is True or record.get("receipt_seen") is True
         ) for record in evidence)

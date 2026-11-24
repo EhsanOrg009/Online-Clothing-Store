@@ -4,10 +4,12 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 import io
 from threading import Event
+from urllib.parse import urlencode
 
-from django.db import close_old_connections, connection, transaction
+from django.db import close_old_connections, transaction
 from django.core.management import call_command
-from django.test import TransactionTestCase, override_settings, skipUnlessDBFeature
+from django.test import Client, TransactionTestCase, override_settings, skipUnlessDBFeature
+from django.urls import reverse
 from django.utils import timezone
 
 from orders.models import Order
@@ -134,6 +136,116 @@ class CPGConcurrencyTests(PaymentFixtureMixin, CPGHTTPStubMixin, TransactionTest
         self.assertTrue(current.metadata["torobpay"]["stale_responses"])
         self.assertEqual(len(self.api_calls("settle")), 1)
 
+    def test_callback_during_timer_status_persists_and_unblocks_the_owner(self):
+        payment = self.start()
+        started, release = Event(), Event()
+
+        def slow(record):
+            response = self.server_response(record, "status")  # NEW -> PENDING
+            started.set()
+            self.assertTrue(release.wait(10))
+            return response
+
+        def tick():
+            call_command("run_payment_maintenance", apply=True, stdout=io.StringIO())
+
+        self.responses["status"] = [slow]
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            timer = pool.submit(self.worker, tick)
+            try:
+                self.assertTrue(started.wait(10))
+                self.outcome(payment, "W_FOR_VERIFY")
+                response = Client(enforce_csrf_checks=True).post(
+                    reverse("payments:torobpay_callback", args=[payment.request_id]),
+                    urlencode(self.callback_data(payment)), content_type="application/x-www-form-urlencoded",
+                )
+                self.assertEqual(response.status_code, 303)
+                current = Payment.objects.get(pk=payment.pk)
+                self.assertTrue(current.metadata["torobpay"]["receipt_seen"])
+                self.assertEqual(current.metadata["torobpay"]["active_operation"]["kind"], "reconcile")
+                self.assertFalse(self.api_calls("verify"))
+            finally:
+                release.set()
+            timer.result(20)
+        payment.refresh_from_db()
+        self.assertTrue(payment.is_successful)
+        self.assertEqual(payment.callback_count, 1)
+        self.assertEqual(len(self.api_calls("verify")), 1)
+        self.assertEqual(len(self.api_calls("settle")), 1)
+
+    def test_stale_pending_worker_cannot_erase_receipt_or_newer_settlement(self):
+        payment = self.start()
+        started, release = Event(), Event()
+
+        def slow(record):
+            response = self.server_response(record, "status")
+            started.set()
+            self.assertTrue(release.wait(10))
+            return response
+
+        self.responses["status"] = [slow]
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            stale = pool.submit(self.worker, lambda: reconcile_payment(payment))
+            try:
+                self.assertTrue(started.wait(10))
+                self.outcome(payment, "W_FOR_VERIFY")
+                queued = process_callback(payment, self.callback_data(payment))
+                receipt = queued.metadata["torobpay"]["callback_receipt"].copy()
+                Payment.objects.filter(pk=payment.pk).update(reconciliation_lease_expires_at=timezone.now() - timedelta(seconds=1))
+                newer = reconcile_payment(payment)
+                self.assertTrue(newer.is_successful)
+            finally:
+                release.set()
+            self.assertTrue(stale.result(20).is_successful)
+        payment.refresh_from_db()
+        self.assertEqual(payment.metadata["torobpay"]["callback_receipt"], receipt)
+        self.assertTrue(payment.metadata["torobpay"]["stale_responses"])
+        self.assertEqual(payment.metadata["torobpay"]["api_status"], "SETTLE")
+        self.assertFalse(payment.reservation_hold)
+        self.assertEqual(len(self.api_calls("verify")), 1)
+        self.assertEqual(len(self.api_calls("settle")), 1)
+
+    def test_callback_received_before_deadline_survives_order_lock_and_expiration(self):
+        from payments.torobpay_services import _persist_callback
+        deadline = timezone.now() + timedelta(seconds=10)
+        Order.objects.filter(pk=self.order.pk).update(expires_at=deadline)
+        payment = self.start()
+        self.outcome(payment, "W_FOR_VERIFY")
+        waiting = Event()
+        clock = [deadline - timedelta(seconds=1)]
+
+        def persist(*args, **kwargs):
+            waiting.set()  # The view already captured received_at.
+            return _persist_callback(*args, **kwargs)
+
+        def callback():
+            return Client(enforce_csrf_checks=True).post(
+                reverse("payments:torobpay_callback", args=[payment.request_id]),
+                urlencode(self.callback_data(payment)), content_type="application/x-www-form-urlencoded",
+            )
+
+        with patch("payments.views.timezone.now", side_effect=lambda: clock[0]), \
+                patch("payments.torobpay_services._persist_callback", side_effect=persist), ThreadPoolExecutor(max_workers=2) as pool:
+            with transaction.atomic():
+                Order.objects.select_for_update().get(pk=self.order.pk)
+                returned = pool.submit(self.worker, callback)
+                self.assertTrue(waiting.wait(10))
+                clock[0] = deadline + timedelta(seconds=1)
+                expiration = pool.submit(self.worker, expire_due_orders)
+            self.assertEqual(returned.result(20).status_code, 303)
+            self.assertEqual(expiration.result(20), 0)
+            payment = reconcile_payment(payment)
+        self.assertTrue(payment.is_successful)
+        self.assertEqual(payment.metadata["torobpay"]["callback_receipt"]["received_at"], (deadline - timedelta(seconds=1)).isoformat())
+        self.assertEqual(payment.settle_confirmed_at, deadline + timedelta(seconds=1))
+        self.order.refresh_from_db()
+        self.assertTrue(self.order.is_paid)
+        self.assertFalse(self.order.inventory_released)
+        self.variant.refresh_from_db()
+        self.assertEqual(self.variant.stock, 4)
+        self.assertEqual(len(self.api_calls("verify")), 1)
+        self.assertEqual(len(self.api_calls("settle")), 1)
+
     def test_expiration_during_create_keeps_unknown_remote_reservation(self):
         started, release = Event(), Event()
         def slow(record):
@@ -204,6 +316,9 @@ class CPGConcurrencyTests(PaymentFixtureMixin, CPGHTTPStubMixin, TransactionTest
     def test_two_scheduler_invocations_do_not_process_payment_twice(self):
         payment = self.start()
         self.outcome(payment, "W_FOR_VERIFY")
+        _claim(payment, "reconcile")
+        process_callback(payment, self.callback_data(payment))
+        Payment.objects.filter(pk=payment.pk).update(reconciliation_lease_expires_at=timezone.now() - timedelta(seconds=1))
         started, release = Event(), Event()
 
         def slow(record):

@@ -8,6 +8,7 @@ or external funding is invented. Historical catalog values are never queried.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation, localcontext
 import hashlib
@@ -50,6 +51,7 @@ class RemoteStatus:
     status: str
     amount_rial: int
     transaction_id: str
+    http_status: int | None = None
 
 
 def toman_to_rial(value: Decimal | int | str) -> int:
@@ -233,7 +235,7 @@ def create_payload(order, *, request_id) -> dict:
 
 
 def parse_callback(data) -> dict[str, str]:
-    if set(data) != {"transactionId", "state", "amount"}:
+    if not isinstance(data, Mapping) or set(data) != {"transactionId", "state", "amount"}:
         raise PaymentGatewayError("اطلاعات بازگشت از ترب‌پی معتبر نیست.")
     result = {}
     for key in ("transactionId", "state", "amount"):

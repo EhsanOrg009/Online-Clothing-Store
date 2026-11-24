@@ -138,6 +138,42 @@ class CPGClientTests(CPGHTTPStubMixin, SimpleTestCase):
             with self.subTest(body=body), self.assertRaises(TorobPayError):
                 parse_response(200, body, operation="status")
 
+    def test_documented_error_envelope_preserves_rejection_and_safe_message(self):
+        body = json.dumps({"successful": False, "error": {
+            "code": 1053, "message": "invalid order state", "data": None, "user_message": "Invalid order state",
+        }}).encode()
+        with self.assertRaises(TorobPayError) as caught:
+            parse_response(400, body, operation="verify")
+        self.assertEqual(caught.exception.outcome, "rejected")
+        self.assertEqual(caught.exception.code, 1053)
+        self.assertEqual(caught.exception.provider_message, "invalid order state")
+        self.assertEqual(caught.exception.failure_kind, "provider_rejection")
+
+    def test_optional_error_text_never_erases_code_or_exposes_arbitrary_data(self):
+        for message in (None, {"paymentToken": "synthetic-private-value"}, "synthetic-private-provider-text"):
+            body = json.dumps({"successful": False, "error": {
+                "code": 1053, "message": message, "user_message": None, "data": {"private": "synthetic-private-value"},
+            }}).encode()
+            with self.subTest(message_type=type(message).__name__), self.assertRaises(TorobPayError) as caught:
+                parse_response(400, body, operation="verify")
+            self.assertEqual((caught.exception.code, caught.exception.outcome), (1053, "rejected"))
+            self.assertNotIn("synthetic-private", str(caught.exception) + caught.exception.provider_message)
+
+    def test_http_status_alone_does_not_make_malformed_or_server_error_definite(self):
+        cases = [
+            (400, b"not-json", None, "malformed_response"),
+            (400, b'{"successful":false,"error":{"code":"1053"}}', None, "malformed_response"),
+            (503, b'{"successful":false,"error":{"code":1053,"message":"invalid order state"}}', 1053, "server_error"),
+            (408, b'{"successful":false,"error":{"code":1053}}', 1053, "unexpected_http_response"),
+            (200, b'{"successful":false,"error":{"code":1053}}', 1053, "unexpected_http_response"),
+        ]
+        for status, body, code, kind in cases:
+            with self.subTest(status=status, kind=kind), self.assertRaises(TorobPayError) as caught:
+                parse_response(status, body, operation="verify")
+            self.assertEqual(caught.exception.outcome, "unknown")
+            self.assertEqual(caught.exception.code, code)
+            self.assertEqual(caught.exception.failure_kind, kind)
+
     def test_explicit_connect_read_timeout_and_closed_connection(self):
         with override_settings(TOROBPAY_TIMEOUT_SECONDS=3.5):
             TorobPayClient().eligible(200000)

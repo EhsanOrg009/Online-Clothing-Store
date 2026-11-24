@@ -75,6 +75,13 @@ class SettlementObservationTests(CPGTestCase):
 
     def assert_status_mismatch(self, key, value):
         payment = self.settled()
+        if key == "transactionId":
+            # A first authenticated SETTLE can recover a lost provider ID;
+            # a conflicting independently persisted provider ID cannot change.
+            expected_id = self.remote[payment.provider_token]["transactionId"]
+            payment.transaction_id = expected_id
+            payment.metadata["torobpay"].update(provider_transaction_id=expected_id, transaction_id=expected_id)
+            payment.save(update_fields=["metadata", "transaction_id"])
         self.remote[payment.provider_token][key] = value
         result = reconcile_payment(payment)
         self.assert_review(result)

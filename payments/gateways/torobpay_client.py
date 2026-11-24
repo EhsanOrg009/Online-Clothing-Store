@@ -34,13 +34,40 @@ _PATHS = {
         "token", "verify", "settle", "status", "revert", "cancel", "update",
     )},
 }
+_ERROR_MESSAGES = {
+    1000: "merchant is not authenticated", 1003: "invalid payment data",
+    1005: "invalid token", 1007: "no order", 1048: "not matching token and order",
+    1053: "invalid order state", 1065: "revert deadline exceeded",
+    1016: "discounted order cannot be updated", 1099: "merchant inactive",
+}
+
+
+def _safe_error_message(code, operation, message):
+    """Keep documented diagnostics, never arbitrary provider/customer text.
+
+Free text can echo tokens, credentials or an address. A code-based summary
+also remains useful when optional message/user_message fields are null/broken.
+"""
+    summary = _ERROR_MESSAGES.get(code, "provider error (message redacted)")
+    if code == 1011:
+        summary = "invalid amount" if operation == "eligible" else "cannot create order"
+    if code == 1053 and isinstance(message, str):
+        prefix, separator, state = message.strip().partition(":")
+        if separator and prefix.lower() == summary and state.strip() in (
+            "NEW", "IPG", "W_FOR_VERIFY", "W_FOR_SETTLE", "ONGOING", "PAID", "UPDATED", "FAILED", "CANCELED",
+        ):
+            summary += ": " + state.strip()
+    return summary
 
 
 class TorobPayError(PaymentGatewayError):
-    """Only local messages/codes escape this client, never remote error text."""
+    """Only local messages/codes and allowlisted diagnostics escape this client."""
 
-    def __init__(self, *, operation, http_status=None, code=None, outcome="unknown"):
+    def __init__(self, *, operation, http_status=None, code=None, outcome="unknown",
+                 provider_message=None, failure_kind="transport_error"):
         self.operation, self.http_status, self.code, self.outcome = operation, http_status, code, outcome
+        self.provider_message = _safe_error_message(code, operation, provider_message)
+        self.failure_kind = failure_kind
         super().__init__({
             1016: "سفارش تخفیف‌دار در ترب‌پی قابل ویرایش نیست.",
             1065: "مهلت بازگشت فوری گذشته است؛ وضعیت بازپرداخت باید بررسی شود.",
@@ -83,15 +110,19 @@ def parse_response(status: int, body: bytes, *, operation: str) -> dict:
         if (
             not isinstance(error, dict) or type(error.get("code")) is not int
             or not 0 <= error["code"] <= 99999
-            or any(key in error and not isinstance(error[key], str) for key in ("message", "user_message"))
         ):
             raise ValueError
+        # Optional display text/data must not erase an explicit business error.
+        # HTTP 408 and server/protocol failures still have ambiguous effects.
+        rejected = 400 <= status < 500 and status != 408
         raise TorobPayError(operation=operation, http_status=status, code=error["code"],
-                            outcome="rejected" if 400 <= status < 500 else "unknown")
+                            outcome="rejected" if rejected else "unknown", provider_message=error.get("message"),
+                            failure_kind="provider_rejection" if rejected else "server_error" if status >= 500 else "unexpected_http_response")
     except (ValueError, UnicodeError, TypeError, RecursionError, PaymentGatewayError) as exc:
         if isinstance(exc, TorobPayError):
             raise
-        raise TorobPayError(operation=operation, http_status=status) from None
+        raise TorobPayError(operation=operation, http_status=status,
+                            failure_kind="server_error" if type(status) is int and status >= 500 else "malformed_response") from None
 
 
 def validate_configuration(configuration=None):
@@ -157,6 +188,7 @@ class TorobPayClient:
         self.origin = settings.TOROBPAY_BASE_URL.rstrip("/")
         self.timeout = settings.TOROBPAY_TIMEOUT_SECONDS
         self.context = (order_id, payment_id, str(correlation_id or ""))
+        self.last_http_status = None
         self._used_access_tokens = []
         # Rotation of any merchant credential isolates the cached JWT.
         material = json.dumps([self.origin, *[getattr(settings, name) for name in (
@@ -171,6 +203,7 @@ class TorobPayClient:
             raise TorobPayError(operation=operation)
         origin = urlsplit(self.origin)
         connection = HTTPSConnection(origin.hostname, port=origin.port, timeout=self.timeout)
+        http_status = None
         try:
             # Explicit connect and read timeouts, no redirects and no retries.
             connection.connect()
@@ -180,12 +213,14 @@ class TorobPayClient:
                 body=json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8") if payload is not None else None,
                 headers={"Authorization": authorization, "Content-Type": "application/json", "Accept": "application/json"})
             response = connection.getresponse()
+            http_status = response.status
+            self.last_http_status = http_status
             body = response.read(_MAX_RESPONSE_BYTES + 1)
             if len(body) > _MAX_RESPONSE_BYTES:
-                raise TorobPayError(operation=operation, http_status=response.status)
+                raise TorobPayError(operation=operation, http_status=response.status, failure_kind="response_too_large")
             return parse_response(response.status, body, operation=operation)
         except (HTTPException, OSError, ValueError, UnicodeError):
-            raise TorobPayError(operation=operation) from None
+            raise TorobPayError(operation=operation, http_status=http_status, failure_kind="transport_error") from None
         finally:
             connection.close()
 
@@ -244,8 +279,9 @@ class TorobPayClient:
         except (TorobPayError, RedisError) as error:
             if not isinstance(error, TorobPayError):
                 error = TorobPayError(operation=operation)
-            logger.warning("TorobPay operation=%s order_id=%s payment_id=%s correlation_id=%s http=%s code=%s outcome=%s",
-                           operation, *self.context, error.http_status, error.code, error.outcome)
+            logger.warning("TorobPay operation=%s order_id=%s payment_id=%s correlation_id=%s http=%s code=%s outcome=%s failure_kind=%s provider_message=%s",
+                           operation, *self.context, error.http_status, error.code, error.outcome,
+                           error.failure_kind, error.provider_message)
             raise error from None
 
     def eligible(self, amount_rial: int) -> Eligibility:
@@ -262,11 +298,12 @@ class TorobPayClient:
             raise TorobPayError(operation="eligible")
         return Eligibility(data["eligible"], data["title_message"], data["description"])
 
-    def _contains_secret(self, value):
+    def _contains_secret(self, value, *extra_secrets):
         from urllib.parse import unquote
         decoded = unquote(value)
         return any(secret and (secret in value or secret in decoded) for secret in (
-            *self._used_access_tokens, settings.TOROBPAY_CLIENT_SECRET, settings.TOROBPAY_PASSWORD,
+            *self._used_access_tokens, *extra_secrets, settings.TOROBPAY_CLIENT_SECRET, settings.TOROBPAY_PASSWORD,
+            settings.TOROBPAY_USERNAME, settings.TOROBPAY_CLIENT_ID,
         ))
 
     def create_token(self, payload) -> TokenResult:
@@ -290,15 +327,23 @@ class TorobPayClient:
         try:
             if data.get("status") not in API_STATUSES or type(data.get("amount")) is not int or data["amount"] <= 0:
                 raise ValueError
-            return RemoteStatus(data["status"], data["amount"], identifier(data.get("transactionId")))
+            transaction_id = identifier(data.get("transactionId"))
+            if self._contains_secret(transaction_id, token):
+                raise TorobPayError(operation="status", failure_kind="unsafe_transaction_identifier")
+            return RemoteStatus(data["status"], data["amount"], transaction_id, http_status=self.last_http_status)
+        except TorobPayError:
+            raise
         except (ValueError, TypeError, PaymentGatewayError):
-            raise TorobPayError(operation="status") from None
+            raise TorobPayError(operation="status", http_status=self.last_http_status, failure_kind="invalid_business_response") from None
 
     def operation(self, operation, token, *, payload=None) -> str:
         if operation not in ("verify", "settle", "revert", "cancel", "update"):
             raise ValueError("Unsupported CPG operation")
         data = self._call(operation, payload={**(payload or {}), "paymentToken": payment_token(token)})
         try:
-            return identifier(data.get("transactionId"))
+            transaction_id = identifier(data.get("transactionId"))
+            if self._contains_secret(transaction_id, token):
+                raise PaymentGatewayError("شناسهٔ تراکنش پاسخ معتبر نیست.")
+            return transaction_id
         except PaymentGatewayError:
-            raise TorobPayError(operation=operation) from None
+            raise TorobPayError(operation=operation, http_status=self.last_http_status, failure_kind="invalid_business_response") from None

@@ -22,7 +22,7 @@ from orders.services import create_order, expire_due_orders
 from payments.maintenance import JOB_NAME, MaintenanceLeaseLost, claim_maintenance_job
 from payments.models import Payment, PaymentMaintenanceJob
 from payments.test_torobpay import CPGTestCase
-from payments.torobpay_services import _begin_step, _claim, reconcile_payment
+from payments.torobpay_services import _begin_step, _claim
 
 
 class PaymentMaintenanceTests(CPGTestCase):
@@ -39,6 +39,7 @@ class PaymentMaintenanceTests(CPGTestCase):
     def test_tick_runs_correct_commands_in_order_and_keeps_accepted_receipt(self):
         payment = self.start()
         self.outcome(payment, "W_FOR_VERIFY")
+        payment = self.queue_callback(payment)
         expired_order = self.second_order()
         Order.objects.filter(pk=expired_order.pk).update(expires_at=timezone.now() - timedelta(seconds=1))
         with patch("payments.management.commands.run_payment_maintenance.call_command", wraps=call_command) as commands:
@@ -144,6 +145,7 @@ class PaymentMaintenanceTests(CPGTestCase):
         self.assertEqual(payment.status, "pending")
         self.assertTrue(payment.reservation_hold)
         self.assertIsNone(payment.settle_confirmed_at)
+        payment = self.queue_callback(payment)
         self.tick()
         payment.refresh_from_db()
         self.assertTrue(payment.is_successful)

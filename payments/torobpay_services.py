@@ -23,14 +23,14 @@ from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
 from orders.choices import ALLOWED_ORDER_TRANSITIONS, OrderStatus, PaymentStatus
-from orders.models import Order, OrderItem
+from orders.models import Order
 from orders.services import OrderError, cancel_order, mark_order_paid, transition_status
 from products.models import ProductVariant
 
 from .gateways.base import PaymentGatewayError
 from .gateways.torobpay import TorobPayGateway
 from .gateways.torobpay_client import TorobPayError
-from .gateways.torobpay_data import RemoteStatus, parse_callback, token_fingerprint, toman_to_rial
+from .gateways.torobpay_data import RemoteStatus, identifier, parse_callback, token_fingerprint, toman_to_rial
 from .models import Payment, PaymentCreationStatus
 from .services import PaymentError, _record_receipt_decision, _sync_order_payment_review, potentially_successful_receipt
 
@@ -149,38 +149,162 @@ def _transaction_id(payment):
     return _data(payment).get("transaction_id") or str(payment.request_id)
 
 
+def _merchant_transaction_id(payment):
+    """The token request/callback reference is immutable, unlike provider IDs."""
+    reference = str(payment.request_id)
+    if not payment.request_id or _data(payment).get("merchant_transaction_id", reference) != reference:
+        raise ReconciliationConflict("merchant_transaction_mismatch")
+    return reference
+
+
+def _provider_transaction_id(payment):
+    data = _data(payment)
+    provider_id = data.get("provider_transaction_id") or payment.transaction_id
+    if payment.transaction_id and payment.transaction_id != provider_id:
+        raise ReconciliationConflict("stored_transaction_mismatch")
+    if provider_id:
+        try:
+            identifier(provider_id)
+        except PaymentGatewayError:
+            raise ReconciliationConflict("stored_transaction_mismatch") from None
+    return provider_id
+
+
+def _creation_token_matches(payment):
+    """Independent durable link from this merchant UUID to the saved token.
+
+Status's first provider ID must not let a swapped same-amount token pay an
+unrelated order. Normal create responses already record the token fingerprint.
+Recovery records it only after independently matching the merchant UUID.
+"""
+    creation, data = payment.metadata.get("creation", {}), _data(payment)
+    reference = _merchant_transaction_id(payment)
+    if (not payment.provider_token or not isinstance(creation, dict)
+            or creation.get("request_id") != reference
+            or creation.get("order_number") != payment.order.order_number):
+        return False
+    try:
+        if toman_to_rial(creation.get("amount_toman")) != toman_to_rial(payment.amount):
+            return False
+    except PaymentGatewayError:
+        return False
+    responses = creation.get("responses", [])
+    return bool((isinstance(responses, list) and any(
+        isinstance(record, dict) and record.get("result") == 100 and record.get("track_id") == payment.authority
+        for record in responses
+    )) or (data.get("recovered_token_fingerprint") == payment.authority
+           and data.get("recovered_merchant_transaction_id") == reference))
+
+
+def _remember_provider_transaction(payment, transaction_id):
+    """Bind only a matching token's authenticated mutation/verified status.
+
+The first provider ID can differ from the merchant UUID. After binding it is
+immutable; an update's copy ID is tracked separately by the existing intent.
+"""
+    data = _data(payment)
+    provider_id = _provider_transaction_id(payment)
+    if provider_id and _transaction_id(payment) != transaction_id:
+        raise ReconciliationConflict("remote_transaction_mismatch")
+    data.setdefault("merchant_transaction_id", _merchant_transaction_id(payment))
+    data["provider_transaction_id"] = provider_id or transaction_id
+    data["transaction_id"] = transaction_id
+    payment.transaction_id = payment.transaction_id or transaction_id
+
+
 def _validate_status(payment, status, *, update=False):
-    expected_amount, expected_id = _amount(payment), _transaction_id(payment)
+    expected_amount = _amount(payment)
+    merchant_id, provider_id = _merchant_transaction_id(payment), _provider_transaction_id(payment)
+    expected_id = _transaction_id(payment) if provider_id else merchant_id
     proposal = _data(payment).get("pending_update", {}) if update else {}
     if proposal and status.amount_rial == proposal.get("amount_rial"):
         expected_amount = proposal["amount_rial"]
         expected_id = proposal.get("response_transaction_id", expected_id)
     if status.amount_rial != expected_amount:
         raise ReconciliationConflict("remote_amount_mismatch")
-    if status.transaction_id != expected_id:
+    # Token was durably bound to this merchant request at creation. VERIFY /
+    # SETTLE can recover a lost first mutation response using that authenticated
+    # token + amount; NEW/PENDING still must echo the merchant reference.
+    first_provider_receipt = (not provider_id and not proposal and status.status in ("VERIFY", "SETTLE")
+                              and _creation_token_matches(payment))
+    # A delayed PENDING snapshot can still contain this attempt's original
+    # merchant UUID after Verify returned its different provider ID. It proves
+    # only association; the saved mutation receipt still forbids another POST.
+    pending_association = status.status == "PENDING" and status.transaction_id in (merchant_id, expected_id)
+    if not first_provider_receipt and not pending_association and status.transaction_id != expected_id:
         raise ReconciliationConflict("remote_transaction_mismatch")
-    # The original receipt ID remains immutable. Updated-copy IDs are stored
-    # separately in the provider audit and validated against that update intent.
-    if payment.transaction_id and payment.transaction_id != str(payment.request_id):
-        raise ReconciliationConflict("stored_transaction_mismatch")
+    identifier(status.transaction_id)
     return status
 
 
 @transaction.atomic
-def _claim(payment, kind, callback=None, *, heartbeat=None):
+def _persist_callback(payment, callback, received_at):
+    """Accept the receipt independently of operation ownership and HTTP.
+
+Order-first locking serializes expiration and every metadata writer. A busy
+worker must not prevent receipt persistence, nor save its old JSON over it.
+"""
+    payment = _locked(payment.pk)
+    data = _data(payment)
+    if (callback["transactionId"] != _merchant_transaction_id(payment)
+            or int(callback["amount"]) != toman_to_rial(payment.amount)
+            or not isinstance(received_at, datetime) or timezone.is_naive(received_at)
+            or received_at > timezone.now() or received_at < payment.created_at):
+        raise PaymentError("شناسه یا مبلغ بازگشت با تلاش پرداخت مطابقت ندارد.")
+    payment.callback_count += 1
+    data["last_callback"] = {"state": callback["state"], "amount_rial": int(callback["amount"]),
+                             "received_at": received_at.isoformat()}
+    if callback["state"] == "OK":
+        data.setdefault("callback_receipt", {
+            "source": "validated_form_post", "state": "OK",
+            "merchant_transaction_id": callback["transactionId"], "request_id": str(payment.request_id),
+            "payment_id": payment.pk, "order_id": payment.order_id, "amount_rial": int(callback["amount"]),
+            "received_at": received_at.isoformat(), "recorded_at": timezone.now().isoformat(),
+            "reservation_expires_at": payment.order.expires_at.isoformat() if payment.order.expires_at else None,
+        })
+        data["receipt_seen"] = True
+        if payment.status not in (PaymentStatus.SUCCESSFUL, PaymentStatus.CANCELLED, PaymentStatus.FAILED):
+            payment.reservation_hold = True
+    payment.save(update_fields=["callback_count", "metadata", "reservation_hold"])
+    logger.info("TorobPay callback accepted payment_id=%s order_id=%s correlation_id=%s state=%s receipt_persisted=%s callback_count=%s",
+                payment.pk, payment.order_id, payment.request_id, callback["state"], bool(data.get("callback_receipt")), payment.callback_count)
+    return payment
+
+
+def _callback_received_at(payment):
+    receipt = _data(payment).get("callback_receipt")
+    if not receipt:
+        return None
+    try:
+        received_at = datetime.fromisoformat(receipt["received_at"])
+        if (receipt.get("source") != "validated_form_post" or receipt.get("state") != "OK"
+                or receipt.get("payment_id") != payment.pk or receipt.get("order_id") != payment.order_id
+                or receipt.get("request_id") != str(payment.request_id)
+                or receipt.get("merchant_transaction_id") != _merchant_transaction_id(payment)
+                or type(receipt.get("amount_rial")) is not int or receipt.get("amount_rial") != toman_to_rial(payment.amount)
+                or timezone.is_naive(received_at) or received_at > timezone.now() or received_at < payment.created_at):
+            raise ValueError
+    except (KeyError, ValueError, TypeError, AttributeError):
+        raise ReconciliationConflict("invalid_callback_receipt") from None
+    return received_at
+
+
+def _provider_receipt_seen(payment):
+    """A callback authorizes Verify, but cannot contradict a final REVERT."""
+    data = _data(payment)
+    verification = payment.metadata.get("verification", {})
+    if not isinstance(verification, dict):
+        raise ReconciliationConflict("invalid_local_metadata")
+    return bool(payment.verified_at or payment.paid_at or payment.gateway_paid_at or payment.settle_confirmed_at
+                or data.get("explicit_settle") or verification.get("receipt_seen")
+                or (data.get("receipt_seen") and not data.get("callback_receipt")))
+
+
+@transaction.atomic
+def _claim(payment, kind, *, heartbeat=None):
     payment = _locked(payment.pk)
     previous_hold, previous_status = payment.reservation_hold, payment.status
     data = _data(payment)
-    if callback is not None:
-        if (not payment.request_id or callback["transactionId"] != str(payment.request_id)
-                or int(callback["amount"]) != toman_to_rial(payment.amount)):
-            raise PaymentError("شناسه یا مبلغ بازگشت با تلاش پرداخت مطابقت ندارد.")
-        payment.callback_count += 1
-        data["last_callback"] = {"state": callback["state"], "amount_rial": int(callback["amount"]),
-                                 "received_at": timezone.now().isoformat()}
-    if callback is not None and payment.status in (PaymentStatus.SUCCESSFUL, PaymentStatus.CANCELLED, PaymentStatus.FAILED):
-        payment.save(update_fields=["callback_count", "metadata"])
-        return payment, None
     active = data.get("active_operation", {})
     now = timezone.now()
     payment.reconciliation_attempted_at = now
@@ -199,16 +323,20 @@ def _claim(payment, kind, callback=None, *, heartbeat=None):
             payment.reservation_hold = True
             payment.reconciliation_lease_expires_at = expires
             payment.save(update_fields=["callback_count", "metadata", "reservation_hold", "reconciliation_lease_expires_at"])
+            logger.info("TorobPay processing skipped payment_id=%s correlation_id=%s reason=active_lease receipt_seen=%s",
+                        payment.pk, payment.request_id, bool(data.get("receipt_seen")))
             return payment, None
-        mutation = active.get("last_step", {})
-        if mutation.get("operation") not in (None, "status") and mutation.get("outcome") == "requesting":
-            data["uncertain_mutation"] = {"operation": mutation["operation"], "operation_id": active.get("id")}
+    mutation = active.get("last_step", {})
+    if mutation.get("operation") not in (None, "status") and mutation.get("outcome") == "requesting":
+        data["uncertain_mutation"] = {"operation": mutation["operation"], "operation_id": active.get("id")}
     if not payment.provider_token:
         payment.error_message = "شناسهٔ پرداخت ترب‌پی هنوز ثبت نشده است؛ نتیجه باید توسط پشتیبانی پیگیری شود."
         payment.reservation_hold = payment.creation_status != PaymentCreationStatus.REJECTED
         payment.reconciliation_lease_expires_at = None
         payment.save(update_fields=["callback_count", "metadata", "error_message", "reservation_hold",
                                    "reconciliation_lease_expires_at", "reconciliation_attempted_at"])
+        logger.warning("TorobPay processing skipped payment_id=%s correlation_id=%s reason=token_unavailable receipt_seen=%s",
+                       payment.pk, payment.request_id, bool(data.get("receipt_seen")))
         return payment, None
     if token_fingerprint(payment.provider_token) != payment.authority:
         data["manual_block"] = "stored_token_mismatch"
@@ -219,6 +347,8 @@ def _claim(payment, kind, callback=None, *, heartbeat=None):
         payment.save(update_fields=["callback_count", "metadata", "status", "error_message", "reservation_hold",
                                    "reconciliation_lease_expires_at", "reconciliation_attempted_at"])
         _sync_order_payment_review(payment.order)
+        logger.warning("TorobPay processing skipped payment_id=%s correlation_id=%s reason=stored_token_mismatch",
+                       payment.pk, payment.request_id)
         return payment, None
     if active:
         data.setdefault("operation_history", []).append(deepcopy(active))
@@ -293,10 +423,12 @@ def _end_step(lease, operation, *, observed_at, outcome="confirmed", status=None
     payment.reconciliation_lease_expires_at = recorded_at + reconciliation_lease_duration()
     data["active_operation"]["lease_expires_at"] = payment.reconciliation_lease_expires_at.isoformat()
     if error is not None:
-        step.update(code=getattr(error, "code", None), http_status=getattr(error, "http_status", None))
+        step.update(code=getattr(error, "code", None), http_status=getattr(error, "http_status", None),
+                    provider_message=getattr(error, "provider_message", ""), failure_kind=getattr(error, "failure_kind", ""))
     if outcome == "unknown" and operation != "status":
         data["uncertain_mutation"] = {"operation": operation, "operation_id": lease.operation_id}
     if status:
+        step["http_status"] = status.http_status
         status_matches = outcome == "confirmed" and receipt_matches
         if status_matches:
             try:
@@ -315,6 +447,8 @@ def _end_step(lease, operation, *, observed_at, outcome="confirmed", status=None
                 "transaction_id_fingerprint": fingerprint, "observed_at": observed_at.isoformat()}
     if status and status_matches:
         data["api_status"] = status.status
+        if status.status in ("VERIFY", "SETTLE") and not data.get("pending_update"):
+            _remember_provider_transaction(payment, status.transaction_id)
         if status.status == "VERIFY":
             data.update(last_known_order_state="W_FOR_SETTLE", receipt_seen=True)
             payment.verified_at = payment.verified_at or timezone.now()
@@ -339,20 +473,35 @@ def _end_step(lease, operation, *, observed_at, outcome="confirmed", status=None
             uncertain == "settle" and status.status == "SETTLE"
         ):
             data.pop("uncertain_mutation", None)
-    if operation == "verify" and outcome == "confirmed":
+    mutation_matches = outcome == "confirmed" and receipt_matches
+    if transaction_id is not None and mutation_matches:
+        if operation == "update":
+            data["pending_update"]["response_transaction_id"] = transaction_id
+        else:
+            _remember_provider_transaction(payment, transaction_id)
+        step["transaction_id"] = transaction_id
+    elif transaction_id is not None:
+        step["transaction_id_fingerprint"] = hashlib.sha256(transaction_id.encode()).hexdigest()
+    if operation == "verify" and mutation_matches:
         data.update(last_known_order_state="W_FOR_SETTLE", receipt_seen=True)
         payment.verified_at = payment.verified_at or timezone.now()
         payment.metadata["verification"] = {"api_status": "VERIFY", "receipt_seen": True}
-    if operation == "settle" and outcome == "confirmed":
+    if operation == "settle" and mutation_matches:
         data.update(last_known_order_state="ONGOING", receipt_seen=True, explicit_settle=True)
-    if transaction_id is not None:
-        step["transaction_id"] = transaction_id
-        if operation == "update":
-            data["pending_update"]["response_transaction_id"] = transaction_id
     data["active_operation"]["last_step"] = step
     data["active_operation"]["steps"].append(step)
-    payment.save(update_fields=["metadata", "verified_at", "paid_at", "settle_confirmed_at", "reconciliation_lease_expires_at"])
+    payment.save(update_fields=["metadata", "transaction_id", "verified_at", "paid_at", "settle_confirmed_at", "reconciliation_lease_expires_at"])
+    # A validated first provider ID legitimately changes the operation's
+    # identity snapshot. Callback metadata is never part of this fingerprint.
+    if identity_matches:
+        lease.identity = _identity(payment)
+        lease.receipt_identity = _receipt_identity(payment)
     lease.payment = payment
+    logger.log(logging.INFO if outcome == "confirmed" else logging.WARNING,
+               "TorobPay step payment_id=%s order_id=%s correlation_id=%s operation_id=%s operation=%s outcome=%s api_status=%s http_status=%s code=%s failure_kind=%s provider_message=%s",
+               payment.pk, payment.order_id, payment.request_id, lease.operation_id, operation, outcome,
+               status.status if status else None, step.get("http_status"), step.get("code"),
+               step.get("failure_kind", ""), step.get("provider_message", ""))
     # Return the conflict after committing the audit, never raise inside this
     # transaction and accidentally roll back a remotely successful operation.
     return identity_matches and (status is None or status_matches)
@@ -375,17 +524,23 @@ def _perform(lease, operation, action, *, update=False):
             observed_at = timezone.now()
             identity_matches = _end_step(lease, operation, status=result, observed_at=observed_at)
         else:
-            transaction_id = result.transaction_id if hasattr(result, "transaction_id") else result
-            if operation != "update" and transaction_id != _transaction_id(lease.payment):
+            transaction_id = identifier(result.transaction_id if hasattr(result, "transaction_id") else result)
+            if (operation != "update" and _provider_transaction_id(lease.payment)
+                    and transaction_id != _transaction_id(lease.payment)):
+                _end_step(lease, operation, outcome="mismatch", transaction_id=transaction_id, observed_at=timezone.now())
                 raise ReconciliationConflict("remote_transaction_mismatch")
             identity_matches = _end_step(lease, operation, transaction_id=transaction_id, observed_at=timezone.now())
         if not identity_matches:
             raise ReconciliationConflict("identity_changed_during_http")
         return result
     except TorobPayError as error:
-        if not _end_step(lease, operation, outcome="rejected" if error.outcome == "rejected" else "unknown",
+        outcome = "not_sent" if error.operation == "oauth" and operation != "status" else error.outcome
+        if not _end_step(lease, operation, outcome=outcome,
                          error=error, observed_at=timezone.now()):
             raise ReconciliationConflict("identity_changed_during_http") from None
+        raise
+    except PaymentGatewayError:
+        _end_step(lease, operation, outcome="unknown", observed_at=timezone.now())
         raise
 
 
@@ -401,6 +556,21 @@ def _other_blockers(payment):
     )
 
 
+def _reservation_confirmation_at(payment, confirmation_at):
+    callback_at = _callback_received_at(payment)
+    if callback_at is None:
+        return confirmation_at
+    try:
+        deadline = datetime.fromisoformat(_data(payment)["callback_receipt"]["reservation_expires_at"])
+        if timezone.is_naive(deadline) or callback_at >= deadline:
+            raise ValueError
+    except (ValueError, KeyError, TypeError):
+        raise ReconciliationConflict("confirmation_after_deadline") from None
+    # This timestamp is reservation eligibility, never proof of money or a
+    # substitute for the separate, real server settlement observation.
+    return callback_at
+
+
 def _fulfillment_checks(payment, *, confirmation_at=None):
     order = payment.order
     if _data(payment).get("manual_block"):
@@ -413,7 +583,7 @@ def _fulfillment_checks(payment, *, confirmation_at=None):
         raise ReconciliationConflict("local_order_amount_mismatch")
     if _other_blockers(payment):
         raise ReconciliationConflict("another_receipt_requires_review")
-    effective = confirmation_at or timezone.now()
+    effective = _reservation_confirmation_at(payment, confirmation_at or timezone.now())
     if (timezone.is_naive(effective) or effective > timezone.now() or effective < payment.created_at
             or not confirmation_before_reservation_deadline(order, effective)):
         raise ReconciliationConflict("confirmation_after_deadline")
@@ -423,6 +593,7 @@ def _fulfillment_checks(payment, *, confirmation_at=None):
     if (not items or any(not item.variant_id or item.quantity <= 0 for item in items)
             or len(variants) != len({item.variant_id for item in items})):
         raise ReconciliationConflict("inventory_reservation_unavailable")
+    return effective
 
 
 @transaction.atomic
@@ -452,9 +623,9 @@ def _finish(lease, *, remote, pending=False):
                     raise ValueError
             except (KeyError, TypeError, ValueError) as exc:
                 raise ReconciliationConflict("settlement_evidence_unavailable") from exc
-            _fulfillment_checks(payment, confirmation_at=confirmed_at)
+            reservation_at = _fulfillment_checks(payment, confirmation_at=confirmed_at)
             observed = timezone.now()
-            mark_order_paid(payment.order, paid_at=payment.paid_at or observed, confirmation_at=confirmed_at)
+            mark_order_paid(payment.order, paid_at=payment.paid_at or observed, confirmation_at=reservation_at)
             payment.status = PaymentStatus.SUCCESSFUL
             payment.transaction_id = payment.transaction_id or remote.transaction_id
             payment.paid_at = payment.paid_at or observed
@@ -465,17 +636,18 @@ def _finish(lease, *, remote, pending=False):
             payment.metadata["verification"] = {"api_status": "SETTLE", "receipt_seen": True,
                 "amount_rial": remote.amount_rial, "transaction_id": remote.transaction_id,
                 "payment_time": {"source": "server_confirmation_upper_bound", "upper_bound": confirmed_at.isoformat(),
-                                 "gateway_paid_at": None}}
-            _record_receipt_decision(payment, {"action": "accept", "reason": "server_confirmed_within_reservation",
+                                 "gateway_paid_at": None}, "reservation_accepted_at": reservation_at.isoformat()}
+            _record_receipt_decision(payment, {"action": "accept", "reason": "success_callback_within_reservation" if data.get("callback_receipt") else "server_confirmed_within_reservation",
                                              "observed_at": observed.isoformat(),
                                              "settle_confirmed_at": confirmed_at.isoformat(),
+                                             "reservation_accepted_at": reservation_at.isoformat(),
                                              "order_expires_at": evidence.get("reservation_expires_at")})
         # Matching repeated SETTLE is read-only fulfillment-wise, including
         # accepted legacy records whose precise first observation is unknown.
         payment.reservation_hold = False
         payment.error_message = ""
     elif remote.status == "REVERT":
-        if data.get("receipt_seen") or payment.settle_confirmed_at or payment.paid_at or payment.gateway_paid_at or data.get("manual_block") not in (
+        if _provider_receipt_seen(payment) or data.get("manual_block") not in (
             None, "confirmation_after_deadline", "order_cancelled_or_inventory_released", "inventory_reservation_unavailable",
         ):
             raise ReconciliationConflict("gateway_receipt_conflict")
@@ -494,6 +666,8 @@ def _finish(lease, *, remote, pending=False):
     if remote.status in ("SETTLE", "REVERT"):
         payment.creation_status = PaymentCreationStatus.READY
     payment.save()
+    logger.info("TorobPay progression payment_id=%s correlation_id=%s api_status=%s local_status=%s receipt_seen=%s settle_confirmed=%s",
+                payment.pk, payment.request_id, remote.status, payment.status, bool(data.get("receipt_seen")), bool(payment.settle_confirmed_at))
     if remote.status == "REVERT":
         _sync_order_payment_review(payment.order, resolved_receipt=True)
         if payment.order.status == OrderStatus.PENDING_PAYMENT and not payment.order.manual_review_pending:
@@ -545,6 +719,9 @@ def _unknown(lease):
         active.update(status="uncertain", finished_at=timezone.now().isoformat())
     payment.save()
     _sync_order_payment_review(payment.order)
+    logger.warning("TorobPay unresolved payment_id=%s correlation_id=%s operation=%s receipt_seen=%s uncertain_mutation=%s",
+                   payment.pk, payment.request_id, active.get("last_step", {}).get("operation"),
+                   bool(data.get("receipt_seen")), bool(data.get("uncertain_mutation")))
     return payment
 
 
@@ -560,8 +737,13 @@ def _rejected_operation(lease, error):
                                                         "rejected_at": timezone.now().isoformat()})
     if getattr(error, "code", None) == 1016:
         data["provider_discounted"] = True
-    data["active_operation"].update(status="rejected", code=getattr(error, "code", None), finished_at=timezone.now().isoformat())
-    payment.status, payment.reservation_hold = lease.previous_status, lease.previous_hold
+    data["active_operation"].update(status="rejected", code=getattr(error, "code", None),
+        http_status=getattr(error, "http_status", None), failure_kind=getattr(error, "failure_kind", ""),
+        provider_message=getattr(error, "provider_message", ""), finished_at=timezone.now().isoformat())
+    payment.status = lease.previous_status
+    pending_callback = (_callback_received_at(payment) is not None
+                        and payment.status not in (PaymentStatus.SUCCESSFUL, PaymentStatus.CANCELLED, PaymentStatus.FAILED))
+    payment.reservation_hold = True if error.operation in ("verify", "settle") or pending_callback else lease.previous_hold
     payment.reconciliation_lease_expires_at = None
     payment.error_message = str(error)[:255]
     payment.save()
@@ -581,12 +763,23 @@ def _advance(lease, gateway, remote):
     if remote.status in ("SETTLE", "REVERT"):
         return _finish(lease, remote=remote)
     if remote.status == "PENDING":
-        if data.get("uncertain_mutation"):
+        callback_at = _callback_received_at(lease.payment)
+        if data.get("uncertain_mutation") or _provider_receipt_seen(lease.payment):
+            logger.warning("TorobPay verify blocked payment_id=%s correlation_id=%s api_status=PENDING reason=awaiting_mutation_confirmation",
+                           lease.payment.pk, lease.payment.request_id)
             return _unknown(lease)
+        if callback_at is None:
+            logger.info("TorobPay verify blocked payment_id=%s correlation_id=%s api_status=PENDING reason=callback_required",
+                        lease.payment.pk, lease.payment.request_id)
+            if lease.payment.order.is_expired:
+                return _review(lease, "callback_missing_after_deadline", critical=False)
+            return _finish(lease, remote=remote)
         # Never promote an already unfulfillable NEW/IPG/W_FOR_VERIFY order
         # into the automatic-settlement path. The provider may expire/refund it;
         # retain inventory until a matching terminal status is confirmed.
         _check_before_settle(lease)
+        logger.info("TorobPay verify allowed payment_id=%s correlation_id=%s api_status=PENDING reason=validated_success_callback",
+                    lease.payment.pk, lease.payment.request_id)
         try:
             _perform(lease, "verify", gateway.verify_payment)
         except TorobPayError as error:
@@ -594,15 +787,18 @@ def _advance(lease, gateway, remote):
                 raise ReconciliationConflict("provider_token_mismatch") from None
             remote = _status(lease, gateway)
             if remote.status == "PENDING":
-                return _finish(lease, remote=remote) if error.code == 1053 else _unknown(lease)
+                return _rejected_operation(lease, error) if error.outcome == "rejected" else _unknown(lease)
         else:
             remote = _status(lease, gateway)
         if remote.status in ("SETTLE", "REVERT"):
             return _finish(lease, remote=remote)
         if remote.status != "VERIFY":
-            raise ReconciliationConflict("verification_state_conflict")
-    if _data(lease.payment).get("uncertain_mutation", {}).get("operation") == "settle":
+            return _unknown(lease)
+    if (_data(lease.payment).get("uncertain_mutation", {}).get("operation") == "settle"
+            or _data(lease.payment).get("explicit_settle")):
         return _unknown(lease)
+    if remote.status != "VERIFY":
+        raise ReconciliationConflict("verification_state_conflict")
     _check_before_settle(lease)
     try:
         _perform(lease, "settle", gateway.settle)
@@ -611,11 +807,11 @@ def _advance(lease, gateway, remote):
             raise ReconciliationConflict("provider_token_mismatch") from None
         remote = _status(lease, gateway)
         if remote.status != "SETTLE":
-            return _unknown(lease)
+            return _rejected_operation(lease, error) if error.outcome == "rejected" else _unknown(lease)
     else:
         remote = _status(lease, gateway)
         if remote.status != "SETTLE":
-            raise ReconciliationConflict("settlement_state_conflict")
+            return _unknown(lease)
     return _finish(lease, remote=remote)
 
 
@@ -626,7 +822,11 @@ def _run(lease):
         return _advance(lease, gateway, remote)
     except ReconciliationConflict as error:
         return _review(lease, error.reason, critical=error.reason != "operation_lease_expired")
-    except (TorobPayError, PaymentGatewayError):
+    except TorobPayError as error:
+        if error.failure_kind == "unsafe_transaction_identifier":
+            return _review(lease, "provider_identity_untrusted")
+        return _unknown(lease)
+    except PaymentGatewayError:
         return _unknown(lease)
     except OrderError:
         return _review(lease, "local_fulfillment_rejected")
@@ -635,19 +835,31 @@ def _run(lease):
         raise
 
 
-def process_torobpay_callback(payment, callback_data):
+def process_torobpay_callback(payment, callback_data, *, received_at=None):
     _unlocked()
+    received_at = received_at or timezone.now()
     try:
         callback = parse_callback(callback_data or {})
     except PaymentGatewayError as error:
         raise PaymentError("اطلاعات بازگشت از ترب‌پی معتبر نیست.") from error
-    current, lease = _claim(_load(payment), "callback", callback)
+    current = _persist_callback(_load(payment), callback, received_at)
+    if current.status in (PaymentStatus.SUCCESSFUL, PaymentStatus.CANCELLED, PaymentStatus.FAILED):
+        return current
+    current, lease = _claim(current, "callback")
     return _run(lease) if lease else current
 
 
-def handle_callback(request_id, callback_data):
+def handle_callback(request_id, callback_data, *, received_at=None):
     payment = Payment.objects.filter(gateway="torobpay", request_id=request_id).first()
-    return process_torobpay_callback(payment, callback_data) if payment else None
+    if not payment:
+        logger.warning("TorobPay callback rejected correlation_id=%s reason=payment_not_found", request_id)
+        return None
+    try:
+        return process_torobpay_callback(payment, callback_data, received_at=received_at)
+    except PaymentError:
+        logger.warning("TorobPay callback rejected payment_id=%s correlation_id=%s reason=invalid_callback_identity_or_payload",
+                       payment.pk, request_id)
+        raise
 
 
 def reconcile_payment(payment, *, heartbeat=None):
@@ -744,7 +956,7 @@ def cancel_payment(payment, *, actor, evidence=None):
         remote = _status(lease, gateway)
         if _data(lease.payment).get("cancellation_intent"):
             return _finish_cancellation(lease, remote) if remote.status == "REVERT" else _unknown(lease)
-        if remote.status == "REVERT" and not _data(lease.payment).get("receipt_seen"):
+        if remote.status == "REVERT" and not _provider_receipt_seen(lease.payment):
             _cancel_intent(lease, actor, "none", "REVERT", None)
             return _finish_cancellation(lease, remote)
         state = _cancel_state(lease.payment, remote, evidence, staff=staff)
@@ -976,6 +1188,7 @@ def inspect_payment(payment):
         valid = False
     return {"payment_id": current.pk, "order_id": current.order_id, "token_present": True,
             "api_status": remote.status, "amount_rial": remote.amount_rial, "identity_matches": valid,
+            "callback_receipt_seen": bool(_data(current).get("callback_receipt")),
             "local_status": current.status, "reservation_hold": current.reservation_hold,
             "operation_status": _data(current).get("active_operation", {}).get("status", ""),
             "settle_confirmed_at": current.settle_confirmed_at.isoformat() if current.settle_confirmed_at else None,
@@ -992,6 +1205,12 @@ evidence; it cannot fulfill an order or authorize a refund by itself.
     _unlocked()
     current = _load(payment)
     _authorize(current, actor, staff_only=True)
+    if current.provider_token:
+        if current.provider_token != token or current.authority != token_fingerprint(token):
+            raise PaymentError("شناسهٔ ثبت‌شدهٔ پرداخت با شاهد بازیابی مطابقت ندارد.")
+        # An already bound token is an idempotent no-op. Do not reset a
+        # confirmed provider/copy ID or turn its accepted receipt into REVIEW.
+        return current
     candidate = copy(current)
     candidate.provider_token, candidate.authority = token, token_fingerprint(token)
     remote = TorobPayGateway().status(candidate)
@@ -1010,6 +1229,8 @@ evidence; it cannot fulfill an order or authorize a refund by itself.
                 data = _data(current)
                 data.update(amount_toman=str(current.amount), amount_rial=toman_to_rial(current.amount),
                             transaction_id=str(current.request_id), recovered_token=True,
+                            recovered_token_fingerprint=current.authority,
+                            recovered_merchant_transaction_id=str(current.request_id),
                             recovered_by=actor.pk, recovered_at=timezone.now().isoformat())
                 current.save(update_fields=["provider_token", "authority", "creation_status", "reservation_hold", "metadata"])
         except IntegrityError:

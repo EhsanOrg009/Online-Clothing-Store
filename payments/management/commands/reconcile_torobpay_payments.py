@@ -61,6 +61,9 @@ class Command(BaseCommand):
                 | Q(reconciliation_lease_expires_at__isnull=False))
             if options["apply"]:
                 from django.utils import timezone
+                skipped_active = payments.filter(reconciliation_lease_expires_at__gt=timezone.now()).count()
+                if skipped_active:
+                    logger.info("TorobPay reconciliation skipped count=%s reason=active_payment_lease", skipped_active)
                 payments = payments.filter(Q(reconciliation_lease_expires_at__isnull=True)
                                              | Q(reconciliation_lease_expires_at__lte=timezone.now()))
         # Oldest unexamined/least-recently-attempted first. A large manual-review
@@ -102,6 +105,7 @@ class Command(BaseCommand):
         heartbeat = options.get("maintenance_heartbeat")
         for payment in payments:
             if deadline is not None and time.monotonic() >= deadline:
+                logger.info("TorobPay reconciliation skipped count=%s reason=runtime_budget", len(payments) - stats["attempted"])
                 break
             if heartbeat:
                 heartbeat()
@@ -120,10 +124,15 @@ class Command(BaseCommand):
                     if current.requires_manual_review or manual_required:
                         stats["manual_review"] += 1
                         logger.warning("TorobPay reconciliation requires review order_id=%s payment_id=%s reason=%s",
-                                       current.order_id, current.pk, data.get("manual_block", "token_unavailable" if manual_required else "receipt_review"))
+                                       current.order_id, current.pk, data.get("manual_block") or operation.get("reason") or ("token_unavailable" if manual_required else "receipt_review"))
                     reports.append({"payment_id": current.pk, "order_id": current.order_id, "local_status": current.status,
                         "creation_status": current.creation_status, "reservation_hold": current.reservation_hold,
                         "api_status": data.get("api_status", ""), "operation_status": operation.get("status", ""),
+                        "callback_receipt_seen": bool(data.get("callback_receipt")),
+                        "provider_error_code": operation.get("code"), "provider_http_status": operation.get("http_status"),
+                        "progression_reason": operation.get("reason") or (
+                            "awaiting_mutation_confirmation" if data.get("uncertain_mutation") else
+                            "callback_required" if data.get("api_status") == "PENDING" and not data.get("callback_receipt") else ""),
                         "settle_confirmed_at": current.settle_confirmed_at.isoformat() if current.settle_confirmed_at else None,
                         "manual_reconciliation_required": manual_required, "explicit_settle": bool(data.get("explicit_settle"))})
                 else:

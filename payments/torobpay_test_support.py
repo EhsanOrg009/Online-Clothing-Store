@@ -7,7 +7,6 @@ from urllib.parse import parse_qs, urlsplit
 
 from django.core.cache import caches
 from django.db import connection
-from django.utils import timezone
 
 
 TOROBPAY_TEST_SETTINGS = {
@@ -89,6 +88,7 @@ class CPGHTTPStubMixin:
             with self.lock:
                 token = "synthetic-payment-token-" + str(len(self.remote) + 1) + "-" + "x" * 100
                 self.remote[token] = {"amount": payload["amount"], "transactionId": payload["transactionId"],
+                                      "providerTransactionId": "txn-" + str(len(self.remote) + 1).zfill(3),
                                       "state": "NEW", "payload": payload}
             return self.http_response({"successful": True, "response": {
                 "paymentToken": token, "paymentPageUrl": "https://cpg.torobpay.com/pay?payment_token=" + token,
@@ -113,6 +113,8 @@ class CPGHTTPStubMixin:
             if payload["amount"] >= remote["amount"]:
                 return self.error(1005)
             remote.update(amount=payload["amount"], transactionId="updated-" + remote["transactionId"])
+        elif operation in ("verify", "revert", "cancel") and remote["transactionId"] == remote["payload"]["transactionId"]:
+            remote["transactionId"] = remote["providerTransactionId"]
         remote["state"] = {"verify": "W_FOR_SETTLE", "settle": "ONGOING", "revert": "CANCELED",
                            "cancel": "CANCELED", "update": "UPDATED"}[operation]
         return self.http_response({"successful": True, "response": {"transactionId": remote["transactionId"]}})
@@ -122,7 +124,10 @@ class CPGHTTPStubMixin:
                                                                   "data": None, "user_message": message}}, status=status)
 
     def outcome(self, payment, state):
-        self.remote[payment.provider_token]["state"] = state
+        remote = self.remote[payment.provider_token]
+        remote["state"] = state
+        if state in ("W_FOR_SETTLE", "ONGOING", "PAID"):
+            remote["transactionId"] = remote["providerTransactionId"]
 
     @staticmethod
     def callback_data(payment, *, state="OK"):

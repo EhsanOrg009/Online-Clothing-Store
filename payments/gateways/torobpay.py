@@ -106,13 +106,15 @@ class TorobPayGateway(PaymentGateway):
             provider_token=result.token,
             audit={"torobpay": {
                 "amount_rial": payload["amount"], "amount_toman": str(order.total),
-                "transaction_id": str(request_id), "last_known_order_state": "NEW",
+                "merchant_transaction_id": str(request_id), "transaction_id": str(request_id), "last_known_order_state": "NEW",
                 "api_status": "PENDING", "receipt_seen": False,
             }},
             review_reason="نشانی درگاه تأیید نشد؛ شناسهٔ پرداخت برای پیگیری پشتیبانی حفظ شده است." if not result.redirect_valid else "",
         )
 
     def get_payment_url(self, payment):
+        if payment.metadata.get("torobpay", {}).get("receipt_seen"):
+            raise PaymentGatewayError("بازگشت پرداخت ثبت شده است؛ نتیجهٔ نهایی را در سفارش پیگیری کنید.")
         if payment.metadata.get("torobpay", {}).get("active_operation", {}).get("status") in ("requesting", "uncertain", "review"):
             raise PaymentGatewayError("نتیجهٔ عملیات پرداخت ترب‌پی هنوز روشن نیست؛ با پشتیبانی پیگیری کنید.")
         if token_fingerprint(payment.provider_token) != payment.authority:
@@ -121,6 +123,9 @@ class TorobPayGateway(PaymentGateway):
 
     def verify_payment(self, payment, callback_data=None):
         # Verify is an intermediate receipt, never sufficient for fulfillment.
+        from payments.torobpay_services import _callback_received_at
+        if _callback_received_at(payment) is None:
+            raise PaymentGatewayError("تأیید ترب‌پی به بازگشت موفق و معتبر همان تلاش پرداخت نیاز دارد.")
         client = self.client_for(payment)
         transaction_id = client.operation("verify", payment.provider_token)
         return VerificationResult(successful=False, status=PaymentStatus.PENDING,
