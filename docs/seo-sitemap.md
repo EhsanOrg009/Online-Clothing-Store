@@ -16,6 +16,7 @@
 نقطهٔ پایانی `/sitemap.xml` یک سند استاندارد `<sitemapindex>` برمی‌گرداند و هر بخش را به مسیر اختصاصی `/sitemap-<section>.xml` ارجاع می‌دهد:
 
 - `sitemap_index` در [`store/sitemaps.py`](../store/sitemaps.py): خروجی `django.contrib.sitemaps.views.index` را با دامنه و پروتکل کانونیکال `settings.SITE_URL` یکسان‌سازی می‌کند تا هدر `Host` یا `X-Forwarded-Proto` نتواند روی `<loc>` های ایندکس یا لینک‌های صفحه‌بندی اثر بگذارد.
+- `sitemap_section` در [`store/sitemaps.py`](../store/sitemaps.py): نقطهٔ پایانی هر بخش (`sitemap-<section>.xml`) است و هدر `X-Robots-Tag: noindex, noodp, noarchive` را که viewهای پیش‌فرض `index` و `sitemap` Django از طریق دکوراتور `x_robots_tag` اضافه می‌کنند، از پاسخ‌های XML حذف می‌کند. این حذف فقط مخصوص sitemap است؛ هدرها و متاهای صفحات HTML (مانند `<meta name="robots" content="noindex,follow">` صفحات فیلترشده) دست‌نخورده می‌مانند و سایر رفتارها (صفحه‌بندی `?p=`، `Last-Modified`، `Http404` بخش نامعتبر) حفظ شده‌اند.
 - `StorefrontSitemap`: کلاس پایه با `limit = 50000` (مطابق سقف پروتکل Sitemap: حداکثر ۵۰٬۰۰۰ URL و حداکثر ۵۰ مگابایت حجم غیرفشرده در هر فایل). در صورت عبور تعداد رکوردهای یک بخش از `limit`، صفحات بعدی به‌صورت خودکار با پارامتر `?p=2`, `?p=3`, ... در `<sitemapindex>` درج می‌شوند.
 - `StaticSitemap`، `CategorySitemap` و `ProductSitemap`: هرکدام دامنه و پروتکل را منحصراً از `settings.SITE_URL` می‌خوانند.
 

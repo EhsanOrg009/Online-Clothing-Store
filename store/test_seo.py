@@ -423,6 +423,76 @@ class SitemapTests(TestCase):
         self.assertEqual(len(collected_product_locs), Product.objects.live().count())
         self.assertEqual(len(collected_product_locs), len(set(collected_product_locs)))
 
+    def test_sitemap_responses_omit_x_robots_tag_header(self):
+        """هدر `X-Robots-Tag` نباید روی هیچ پاسخ XML نقشهٔ سایت برگردد."""
+        index_res = self.client.get("/sitemap.xml")
+        self.assertEqual(index_res.status_code, 200)
+        self.assertNotIn("X-Robots-Tag", index_res.headers)
+        self.assertFalse(index_res.has_header("X-Robots-Tag"))
+
+        _, child_locs = _parse_sitemap_index(index_res.content)
+        self.assertEqual(len(child_locs), 3)
+        for loc in child_locs:
+            parsed = urlsplit(loc)
+            path = parsed.path + (f"?{parsed.query}" if parsed.query else "")
+            child_res = self.client.get(path)
+            self.assertEqual(child_res.status_code, 200)
+            self.assertNotIn(
+                "X-Robots-Tag",
+                child_res.headers,
+                f"{path} must not send an X-Robots-Tag header",
+            )
+
+        # رفتار قبلی حفظ شده: `Last-Modified` همچنان روی بخش‌های دارای `lastmod` هست.
+        products_res = self.client.get("/sitemap-products.xml")
+        self.assertIn("Last-Modified", products_res.headers)
+
+        # بخش نامعتبر همچنان 404 می‌دهد (بدون هدر sitemap).
+        unknown_res = self.client.get("/sitemap-unknown.xml")
+        self.assertEqual(unknown_res.status_code, 404)
+        self.assertNotIn("X-Robots-Tag", unknown_res.headers)
+
+        # صفحات HTML دست‌نخورده‌اند (این هدر اصلاً به آن‌ها اضافه نمی‌شد).
+        home_res = self.client.get("/")
+        self.assertEqual(home_res.status_code, 200)
+        self.assertNotIn("X-Robots-Tag", home_res.headers)
+
+    def test_paginated_sitemap_responses_omit_x_robots_tag_header(self):
+        """پاسخ‌های صفحه‌بندی‌شده (`?p=2`، `?p=3`) نیز نباید این هدر را داشته باشند."""
+        for i in range(3):
+            Product.objects.create(
+                name=f"کفش {i}",
+                slug=f"shoes-{i}",
+                category=self.active_cat,
+                base_price=300000 + i * 10000,
+                is_published=True,
+                is_active=True,
+            )
+
+        with patch.object(ProductSitemap, "limit", 2):
+            index_res = self.client.get("/sitemap.xml")
+            self.assertEqual(index_res.status_code, 200)
+            self.assertNotIn("X-Robots-Tag", index_res.headers)
+
+            _, child_locs = _parse_sitemap_index(index_res.content)
+            product_pages = [loc for loc in child_locs if "/sitemap-products.xml" in loc]
+            self.assertEqual(len(product_pages), 3)
+
+            for page_loc in product_pages:
+                parsed = urlsplit(page_loc)
+                page_path = parsed.path + (f"?{parsed.query}" if parsed.query else "")
+                page_res = self.client.get(page_path)
+                self.assertEqual(page_res.status_code, 200)
+                self.assertNotIn(
+                    "X-Robots-Tag",
+                    page_res.headers,
+                    f"{page_path} must not send an X-Robots-Tag header",
+                )
+                # صفحه‌بندی و `Last-Modified` قبلی حفظ شده‌اند.
+                self.assertIn("Last-Modified", page_res.headers)
+                self.assertIn("xml", page_res["Content-Type"])
+                _parse_sitemap_urls(page_res.content)
+
     def test_dynamic_updates_reflected_immediately(self):
         new_cat = Category.objects.create(name="کلاه", slug="hats", is_active=True)
         new_prod = Product.objects.create(

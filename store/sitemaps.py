@@ -30,6 +30,19 @@ def _canonicalize_origin(url: str, scheme: str, netloc: str) -> str:
     return urlunsplit((scheme, netloc, parts.path, parts.query, parts.fragment))
 
 
+def _drop_x_robots_tag(response):
+    """حذف هدر `X-Robots-Tag` از پاسخ‌های XML نقشهٔ سایت.
+
+    viewهای `django.contrib.sitemaps.views.index` و `django.contrib.sitemaps.views.sitemap`
+    با دکوراتور `x_robots_tag` هدر `X-Robots-Tag: noindex, noodp, noarchive` را اضافه
+    می‌کنند. این هدر فقط برای پاسخ‌های sitemap حذف می‌شود؛ رفتار هدرهای صفحات HTML
+    دست‌نخورده می‌ماند. پاسخ دریافتی بدون هیچ تغییر دیگری (وضعیت، `Last-Modified`،
+    `Content-Type` و بدنهٔ XML) بازمی‌گردد.
+    """
+    response.headers.pop("X-Robots-Tag", None)
+    return response
+
+
 def sitemap_index(
     request,
     sitemaps,
@@ -37,7 +50,7 @@ def sitemap_index(
     content_type="application/xml",
     sitemap_url_name="sitemap-section",
 ):
-    """نقطهٔ پایانی Sitemap Index با تضمین دامنهٔ کانونیکال `settings.SITE_URL`."""
+    """نقطهٔ پایانی Sitemap Index با تضمین دامنهٔ کانونیکال `settings.SITE_URL` و بدون هدر `X-Robots-Tag`."""
     response = sitemap_views.index(
         request,
         sitemaps=sitemaps,
@@ -49,7 +62,29 @@ def sitemap_index(
     if response.context_data and "sitemaps" in response.context_data:
         for item in response.context_data["sitemaps"]:
             item.location = _canonicalize_origin(item.location, scheme, netloc)
-    return response
+    return _drop_x_robots_tag(response)
+
+
+def sitemap_section(
+    request,
+    section,
+    sitemaps,
+    template_name="sitemap.xml",
+    content_type="application/xml",
+):
+    """نقطهٔ پایانی هر بخش نقشهٔ سایت (`sitemap-<section>.xml`) بدون هدر `X-Robots-Tag`.
+
+    تمام رفتار view پیش‌فرض Django (صفحه‌بندی با `?p=`، `Http404` برای بخش یا صفحهٔ
+    نامعتبر، هدر `Last-Modified`) حفظ می‌شود؛ فقط هدر `X-Robots-Tag` حذف می‌گردد.
+    """
+    response = sitemap_views.sitemap(
+        request,
+        sitemaps=sitemaps,
+        section=section,
+        template_name=template_name,
+        content_type=content_type,
+    )
+    return _drop_x_robots_tag(response)
 
 
 class StorefrontSitemap(Sitemap):

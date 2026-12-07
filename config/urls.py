@@ -3,11 +3,10 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.contrib.sitemaps import views as sitemap_views
 from django.urls import include, path
 
 from common.views import healthz, readyz
-from store.sitemaps import sitemap_index, sitemaps
+from store.sitemaps import sitemap_index, sitemap_section, sitemaps
 from store.views import robots_txt
 
 # ظاهر و عنوان‌های پنل مدیریت (فارسی و RTL)
@@ -30,7 +29,7 @@ urlpatterns = [
     ),
     path(
         "sitemap-<section>.xml",
-        sitemap_views.sitemap,
+        sitemap_section,
         {"sitemaps": sitemaps},
         name="sitemap-section",
     ),
