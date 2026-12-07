@@ -3,9 +3,12 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path
 
 from common.views import healthz, readyz
+from store.sitemaps import sitemaps
+from store.views import robots_txt
 
 # ظاهر و عنوان‌های پنل مدیریت (فارسی و RTL)
 admin.site.site_header = "پنل مدیریت فروشگاه پوشاک"
@@ -18,6 +21,8 @@ urlpatterns = [
     # nginx فقط از شبکه‌ی داخلی به آن دسترسی می‌دهد.
     path("healthz/", healthz, name="healthz"),
     path("readyz/", readyz, name="readyz"),
+    path("robots.txt", robots_txt, name="robots_txt"),
+    path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="django.contrib.sitemaps.views.sitemap"),
     path("admin/", admin.site.urls),
     path("", include("store.urls")),
     path("accounts/", include("accounts.urls")),

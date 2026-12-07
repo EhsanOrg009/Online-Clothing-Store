@@ -5,6 +5,7 @@ from django.conf import settings
 
 def store_settings(request):
     """نمایش اطلاعات فروشگاه (از Settings/Environment) در تمام صفحات."""
+    site_url = settings.SITE_URL.rstrip("/")
     return {
         "STORE_NAME": settings.STORE_NAME,
         "STORE_PHONE": settings.STORE_PHONE,
@@ -12,6 +13,8 @@ def store_settings(request):
         "STORE_ADDRESS": settings.STORE_ADDRESS,
         "SHIPPING_FEE": settings.SHIPPING_FEE,
         "FREE_SHIPPING_MIN_AMOUNT": settings.FREE_SHIPPING_MIN_AMOUNT,
+        "SITE_URL": site_url,
+        "canonical_url": f"{site_url}{request.path}",
     }
 
 

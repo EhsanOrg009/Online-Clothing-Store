@@ -14,9 +14,11 @@ import json
 from django.conf import settings
 from django.core.paginator import Paginator
 from django.db.models import Prefetch
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.http import require_GET
 
 from products.forms import ProductFilterForm
 from products.models import Category, Color, Product, ProductVariant, Size
@@ -155,6 +157,34 @@ def _paginate(request, queryset):
     return paginator.get_page(page_number)
 
 
+def _catalog_seo_context(request, page_obj, category_slug: str | None = None) -> dict:
+    """تعیین canonical و robots برای صفحات فهرست، فیلتر و صفحه‌بندی."""
+    site_url = settings.SITE_URL.rstrip("/")
+    base_path = (
+        reverse("store:category", kwargs={"category_slug": category_slug})
+        if category_slug
+        else reverse("store:product_list")
+    )
+    has_filters = any(
+        key != "page" and any(v.strip() for v in values)
+        for key, values in request.GET.lists()
+    )
+    if has_filters:
+        return {
+            "canonical_url": f"{site_url}{base_path}",
+            "robots_meta": "noindex,follow",
+        }
+    if page_obj.number > 1:
+        return {
+            "canonical_url": f"{site_url}{base_path}?page={page_obj.number}",
+            "robots_meta": "",
+        }
+    return {
+        "canonical_url": f"{site_url}{base_path}",
+        "robots_meta": "",
+    }
+
+
 def product_list(request, category_slug: str | None = None):
     category = None
     if category_slug:
@@ -164,6 +194,7 @@ def product_list(request, category_slug: str | None = None):
 
     queryset, form, category = _apply_filters(request, _product_queryset(), category)
     page_obj = _paginate(request, queryset)
+    seo_context = _catalog_seo_context(request, page_obj, category_slug=category_slug)
 
     return render(
         request,
@@ -175,6 +206,7 @@ def product_list(request, category_slug: str | None = None):
             "colors": Color.objects.filter(is_active=True),
             "sizes": Size.objects.filter(is_active=True),
             "result_count": page_obj.paginator.count,
+            **seo_context,
         },
     )
 
@@ -184,6 +216,7 @@ def search(request):
     query = (request.GET.get("q") or "").strip()
     queryset, form, _category = _apply_filters(request, _product_queryset())
     page_obj = _paginate(request, queryset)
+    site_url = settings.SITE_URL.rstrip("/")
 
     return render(
         request,
@@ -195,6 +228,8 @@ def search(request):
             "colors": Color.objects.filter(is_active=True),
             "sizes": Size.objects.filter(is_active=True),
             "result_count": page_obj.paginator.count,
+            "canonical_url": f"{site_url}{reverse('store:search')}",
+            "robots_meta": "noindex,follow",
         },
     )
 
@@ -274,3 +309,23 @@ def category_index(request):
         .order_by("sort_order", "name")
     )
     return render(request, "store/category_directory.html", {"categories": categories})
+
+
+@require_GET
+def robots_txt(request):
+    """خروجی استاندارد robots.txt با ارجاع به نقشهٔ سایت کانونیکال."""
+    site_url = settings.SITE_URL.rstrip("/")
+    lines = [
+        "User-agent: *",
+        "Disallow: /admin/",
+        "Disallow: /accounts/",
+        "Disallow: /cart/",
+        "Disallow: /checkout/",
+        "Disallow: /orders/",
+        "Disallow: /payments/",
+        "Disallow: /healthz/",
+        "Disallow: /readyz/",
+        "",
+        f"Sitemap: {site_url}/sitemap.xml",
+    ]
+    return HttpResponse("\n".join(lines) + "\n", content_type="text/plain; charset=utf-8")
