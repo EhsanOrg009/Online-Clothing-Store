@@ -18,7 +18,7 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_safe
 
 from products.forms import ProductFilterForm
 from products.models import Category, Color, Product, ProductVariant, Size
@@ -311,7 +311,7 @@ def category_index(request):
     return render(request, "store/category_directory.html", {"categories": categories})
 
 
-@require_GET
+@require_safe
 def robots_txt(request):
     """خروجی استاندارد robots.txt با ارجاع به نقشهٔ سایت کانونیکال."""
     site_url = settings.SITE_URL.rstrip("/")

@@ -1,10 +1,11 @@
-"""تست‌های جامع SEO: نقشهٔ سایت پویا (XML Sitemap)، robots.txt و canonical."""
+"""تست‌های جامع SEO: Sitemap Index، نقشهٔ سایت پویا، robots.txt و canonical."""
 
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
 from datetime import timedelta
-from urllib.parse import quote
+from unittest.mock import patch
+from urllib.parse import quote, urlsplit
 
 from django.db import connection
 from django.test import TestCase, override_settings
@@ -13,8 +14,15 @@ from django.urls import reverse
 from django.utils import timezone
 
 from products.models import Category, Product
+from store.sitemaps import CategorySitemap, ProductSitemap
 
 SITEMAP_NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+
+
+def _parse_sitemap_index(xml_bytes: bytes) -> tuple[ET.Element, list[str]]:
+    root = ET.fromstring(xml_bytes)
+    locs = [el.text for el in root.findall("sm:sitemap/sm:loc", SITEMAP_NS) if el.text]
+    return root, locs
 
 
 def _parse_sitemap_urls(xml_bytes: bytes) -> tuple[ET.Element, dict[str, str | None]]:
@@ -27,9 +35,31 @@ def _parse_sitemap_urls(xml_bytes: bytes) -> tuple[ET.Element, dict[str, str | N
     return root, entries
 
 
+def _fetch_all_sitemap_entries(client, **extra) -> tuple[list[str], dict[str, str | None]]:
+    index_res = client.get("/sitemap.xml", **extra)
+    assert index_res.status_code == 200
+    _, child_locs = _parse_sitemap_index(index_res.content)
+    all_entries: dict[str, str | None] = {}
+    for loc in child_locs:
+        parsed = urlsplit(loc)
+        path_with_query = parsed.path + (f"?{parsed.query}" if parsed.query else "")
+        child_res = client.get(path_with_query, **extra)
+        assert child_res.status_code == 200
+        _, child_entries = _parse_sitemap_urls(child_res.content)
+        all_entries.update(child_entries)
+    return child_locs, all_entries
+
+
 @override_settings(
     SITE_URL="https://minikandoo.ir",
-    ALLOWED_HOSTS=["testserver", "localhost", "evil.example.com", "api.minikandoo.ir", "minikandoo.ir"],
+    ALLOWED_HOSTS=[
+        "testserver",
+        "localhost",
+        "evil.example",
+        "evil.example.com",
+        "api.minikandoo.ir",
+        "minikandoo.ir",
+    ],
 )
 class SitemapTests(TestCase):
     def setUp(self):
@@ -126,24 +156,47 @@ class SitemapTests(TestCase):
             is_active=True,
         )
 
-    def test_sitemap_endpoint_structure_and_exclusions(self):
+    def test_sitemap_index_structure_and_child_sections(self):
         response = self.client.get("/sitemap.xml")
         self.assertEqual(response.status_code, 200)
         self.assertIn("xml", response["Content-Type"])
 
-        root, entries = _parse_sitemap_urls(response.content)
-        self.assertEqual(root.tag, "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset")
+        root, child_locs = _parse_sitemap_index(response.content)
+        self.assertEqual(root.tag, "{http://www.sitemaps.org/schemas/sitemap/0.9}sitemapindex")
+        self.assertEqual(
+            child_locs,
+            [
+                "https://minikandoo.ir/sitemap-static.xml",
+                "https://minikandoo.ir/sitemap-categories.xml",
+                "https://minikandoo.ir/sitemap-products.xml",
+            ],
+        )
+
+        # Every child sitemap is accessible and has a urlset root
+        all_locs: list[str] = []
+        for loc in child_locs:
+            child_res = self.client.get(urlsplit(loc).path)
+            self.assertEqual(child_res.status_code, 200)
+            self.assertIn("xml", child_res["Content-Type"])
+            child_root, _ = _parse_sitemap_urls(child_res.content)
+            self.assertEqual(
+                child_root.tag, "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset"
+            )
+            all_locs.extend(
+                el.text for el in child_root.findall("sm:url/sm:loc", SITEMAP_NS) if el.text
+            )
+
+        # Unknown section returns 404
+        self.assertEqual(self.client.get("/sitemap-unknown.xml").status_code, 404)
 
         # No duplicates and no query strings
-        all_locs = [
-            el.text for el in root.findall("sm:url/sm:loc", SITEMAP_NS)
-        ]
         self.assertEqual(len(all_locs), len(set(all_locs)))
         for loc in all_locs:
             self.assertNotIn("?", loc)
             self.assertTrue(loc.startswith("https://minikandoo.ir/"))
 
         # Static pages included without fake lastmod
+        _, entries = _fetch_all_sitemap_entries(self.client)
         self.assertIn("https://minikandoo.ir/", entries)
         self.assertIn("https://minikandoo.ir/store/", entries)
         self.assertIn("https://minikandoo.ir/categories/", entries)
@@ -169,8 +222,7 @@ class SitemapTests(TestCase):
             )
 
     def test_category_hierarchy_and_eligibility(self):
-        response = self.client.get("/sitemap.xml")
-        _, entries = _parse_sitemap_urls(response.content)
+        _, entries = _fetch_all_sitemap_entries(self.client)
 
         # Eligible: direct live product + nested active descendants (2+ levels)
         self.assertIn("https://minikandoo.ir/store/category/mens-shirts/", entries)
@@ -185,21 +237,103 @@ class SitemapTests(TestCase):
         self.assertNotIn("https://minikandoo.ir/store/category/draft-only-cat/", entries)
         self.assertNotIn("https://minikandoo.ir/store/category/archived-only-cat/", entries)
 
-    def test_category_effective_lastmod_reflects_descendant_product(self):
-        newer = timezone.now() + timedelta(days=2)
-        Product.objects.filter(pk=self.persian_product.pk).update(updated_at=newer)
+        # Inactive child with live product does NOT make an otherwise empty parent eligible
+        parent_with_inactive_child = Category.objects.create(
+            name="والد با فرزند غیرفعال",
+            slug="parent-inactive-child",
+            is_active=True,
+        )
+        inactive_child = Category.objects.create(
+            name="فرزند غیرفعال",
+            slug="inactive-child-with-prod",
+            parent=parent_with_inactive_child,
+            is_active=False,
+        )
+        Product.objects.create(
+            name="محصول فرزند غیرفعال",
+            slug="prod-in-inactive-child",
+            category=inactive_child,
+            base_price=150000,
+            is_published=True,
+            is_active=True,
+        )
+        _, entries = _fetch_all_sitemap_entries(self.client)
+        self.assertNotIn(
+            "https://minikandoo.ir/store/category/parent-inactive-child/", entries
+        )
 
-        response = self.client.get("/sitemap.xml")
-        _, entries = _parse_sitemap_urls(response.content)
-        expected_date = newer.date().isoformat()
+    def test_category_effective_lastmod_reflects_descendant_and_state_changes(self):
+        # 1. Deep descendant live product update
+        future_1 = timezone.now() + timedelta(days=2)
+        Product.objects.filter(pk=self.persian_product.pk).update(updated_at=future_1)
+        _, entries = _fetch_all_sitemap_entries(self.client)
         self.assertEqual(
             entries["https://minikandoo.ir/store/category/womens-wear/"],
-            expected_date,
+            future_1.date().isoformat(),
+        )
+
+        # 2. Add a second live product under parent, then archive it -> parent lastmod updates
+        sibling = Product.objects.create(
+            name="تاپ زنانه",
+            slug="womens-top",
+            category=self.parent_cat,
+            base_price=220000,
+            is_published=True,
+            is_active=True,
+        )
+        future_2 = timezone.now() + timedelta(days=4)
+        Product.objects.filter(pk=sibling.pk).update(
+            archived_at=future_2,
+            is_published=False,
+            is_active=False,
+            updated_at=future_2,
+        )
+        _, entries = _fetch_all_sitemap_entries(self.client)
+        self.assertEqual(
+            entries["https://minikandoo.ir/store/category/womens-wear/"],
+            future_2.date().isoformat(),
+        )
+
+        # 3. Unpublish/deactivate a product in descendant -> parent lastmod updates
+        future_3 = timezone.now() + timedelta(days=6)
+        extra_child_prod = Product.objects.create(
+            name="شومیز نخی",
+            slug="cotton-blouse",
+            category=self.child_cat,
+            base_price=320000,
+            is_published=True,
+            is_active=True,
+        )
+        Product.objects.filter(pk=extra_child_prod.pk).update(
+            is_published=False,
+            updated_at=future_3,
+        )
+        _, entries = _fetch_all_sitemap_entries(self.client)
+        self.assertEqual(
+            entries["https://minikandoo.ir/store/category/womens-wear/"],
+            future_3.date().isoformat(),
+        )
+
+        # 4. Deactivate a child category while parent still has another live product -> parent lastmod updates
+        extra_child = Category.objects.create(
+            name="تونیک",
+            slug="tunics",
+            parent=self.parent_cat,
+            is_active=True,
+        )
+        future_4 = timezone.now() + timedelta(days=8)
+        Category.objects.filter(pk=extra_child.pk).update(
+            is_active=False,
+            updated_at=future_4,
+        )
+        _, entries = _fetch_all_sitemap_entries(self.client)
+        self.assertEqual(
+            entries["https://minikandoo.ir/store/category/womens-wear/"],
+            future_4.date().isoformat(),
         )
 
     def test_product_inclusion_exclusion_and_lastmod(self):
-        response = self.client.get("/sitemap.xml")
-        _, entries = _parse_sitemap_urls(response.content)
+        _, entries = _fetch_all_sitemap_entries(self.client)
 
         self.assertIn("https://minikandoo.ir/product/linen-shirt/", entries)
         self.assertEqual(
@@ -213,16 +347,81 @@ class SitemapTests(TestCase):
         self.assertNotIn("https://minikandoo.ir/product/inactive-product/", entries)
         self.assertNotIn("https://minikandoo.ir/product/archived-product/", entries)
 
-    def test_host_header_cannot_spoof_sitemap_domain(self):
-        for host in ("evil.example.com", "api.minikandoo.ir", "localhost:8000"):
-            response = self.client.get("/sitemap.xml?utm=1", HTTP_HOST=host)
-            self.assertEqual(response.status_code, 200)
-            _, entries = _parse_sitemap_urls(response.content)
+    def test_host_and_forwarded_proto_cannot_spoof_index_or_child_sitemaps(self):
+        for host in ("evil.example", "localhost:8000", "api.minikandoo.ir"):
+            index_res = self.client.get(
+                "/sitemap.xml?utm=1",
+                HTTP_HOST=host,
+                HTTP_X_FORWARDED_PROTO="http",
+            )
+            self.assertEqual(index_res.status_code, 200)
+            _, child_locs = _parse_sitemap_index(index_res.content)
+            for child_loc in child_locs:
+                self.assertTrue(child_loc.startswith("https://minikandoo.ir/"))
+                self.assertNotIn("evil.example", child_loc)
+                self.assertNotIn("api.minikandoo.ir", child_loc)
+                self.assertNotIn("localhost", child_loc)
+
+            child_locs, entries = _fetch_all_sitemap_entries(
+                self.client,
+                HTTP_HOST=host,
+                HTTP_X_FORWARDED_PROTO="http",
+            )
+            self.assertEqual(len(child_locs), 3)
             for loc in entries:
                 self.assertTrue(loc.startswith("https://minikandoo.ir/"))
-                self.assertNotIn("evil.example.com", loc)
+                self.assertNotIn("evil.example", loc)
                 self.assertNotIn("api.minikandoo.ir", loc)
                 self.assertNotIn("localhost", loc)
+
+    def test_sitemap_pagination_and_limit(self):
+        # Create 3 more live products -> 5 total live products
+        for i in range(3):
+            Product.objects.create(
+                name=f"شلوار {i}",
+                slug=f"pants-{i}",
+                category=self.active_cat,
+                base_price=400000 + i * 10000,
+                is_published=True,
+                is_active=True,
+            )
+
+        with patch.object(ProductSitemap, "limit", 2):
+            index_res = self.client.get(
+                "/sitemap.xml",
+                HTTP_HOST="evil.example",
+                HTTP_X_FORWARDED_PROTO="http",
+            )
+            self.assertEqual(index_res.status_code, 200)
+            _, child_locs = _parse_sitemap_index(index_res.content)
+
+            product_pages = [loc for loc in child_locs if "/sitemap-products.xml" in loc]
+            self.assertEqual(
+                product_pages,
+                [
+                    "https://minikandoo.ir/sitemap-products.xml",
+                    "https://minikandoo.ir/sitemap-products.xml?p=2",
+                    "https://minikandoo.ir/sitemap-products.xml?p=3",
+                ],
+            )
+
+            collected_product_locs: list[str] = []
+            for page_loc in product_pages:
+                parsed = urlsplit(page_loc)
+                page_res = self.client.get(
+                    parsed.path + (f"?{parsed.query}" if parsed.query else ""),
+                    HTTP_HOST="evil.example",
+                    HTTP_X_FORWARDED_PROTO="http",
+                )
+                self.assertEqual(page_res.status_code, 200)
+                _, entries = _parse_sitemap_urls(page_res.content)
+                for loc in entries:
+                    self.assertTrue(loc.startswith("https://minikandoo.ir/product/"))
+                    collected_product_locs.append(loc)
+
+        # No item omitted and no item duplicated across pages
+        self.assertEqual(len(collected_product_locs), Product.objects.live().count())
+        self.assertEqual(len(collected_product_locs), len(set(collected_product_locs)))
 
     def test_dynamic_updates_reflected_immediately(self):
         new_cat = Category.objects.create(name="کلاه", slug="hats", is_active=True)
@@ -236,30 +435,31 @@ class SitemapTests(TestCase):
         )
 
         # Unpublished: neither product nor empty category in sitemap
-        _, entries = _parse_sitemap_urls(self.client.get("/sitemap.xml").content)
+        _, entries = _fetch_all_sitemap_entries(self.client)
         self.assertNotIn("https://minikandoo.ir/product/summer-hat/", entries)
         self.assertNotIn("https://minikandoo.ir/store/category/hats/", entries)
 
         # Publish: both appear
         new_prod.is_published = True
-        new_prod.save(update_fields=["is_published"])
-        _, entries = _parse_sitemap_urls(self.client.get("/sitemap.xml").content)
+        new_prod.save(update_fields=["is_published", "updated_at"])
+        _, entries = _fetch_all_sitemap_entries(self.client)
         self.assertIn("https://minikandoo.ir/product/summer-hat/", entries)
         self.assertIn("https://minikandoo.ir/store/category/hats/", entries)
 
         # Archive product: both disappear
-        new_prod.archived_at = timezone.now()
-        new_prod.save(update_fields=["archived_at"])
-        _, entries = _parse_sitemap_urls(self.client.get("/sitemap.xml").content)
+        new_prod.archive()
+        _, entries = _fetch_all_sitemap_entries(self.client)
         self.assertNotIn("https://minikandoo.ir/product/summer-hat/", entries)
         self.assertNotIn("https://minikandoo.ir/store/category/hats/", entries)
 
         # Restore product, then deactivate category: category disappears
         new_prod.archived_at = None
-        new_prod.save(update_fields=["archived_at"])
+        new_prod.is_active = True
+        new_prod.is_published = True
+        new_prod.save(update_fields=["archived_at", "is_active", "is_published", "updated_at"])
         new_cat.is_active = False
-        new_cat.save(update_fields=["is_active"])
-        _, entries = _parse_sitemap_urls(self.client.get("/sitemap.xml").content)
+        new_cat.save(update_fields=["is_active", "updated_at"])
+        _, entries = _fetch_all_sitemap_entries(self.client)
         self.assertNotIn("https://minikandoo.ir/store/category/hats/", entries)
 
     def test_category_sitemap_avoids_n_plus_one_queries(self):
@@ -278,8 +478,6 @@ class SitemapTests(TestCase):
                 is_published=True,
                 is_active=True,
             )
-
-        from store.sitemaps import CategorySitemap
 
         with CaptureQueriesContext(connection) as ctx:
             items = CategorySitemap().items()
@@ -312,7 +510,7 @@ class RobotsAndCanonicalTests(TestCase):
             for i in range(15)
         ]
 
-    def test_robots_txt(self):
+    def test_robots_txt_get_head_and_disallowed_methods(self):
         response = self.client.get("/robots.txt")
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response["Content-Type"].startswith("text/plain"))
@@ -324,6 +522,14 @@ class RobotsAndCanonicalTests(TestCase):
             self.assertIn(f"Disallow: {path}", body)
         for allowed in ("/static/", "/media/", "/product/", "/store/", "/categories/", "/search/"):
             self.assertNotIn(f"Disallow: {allowed}", body)
+
+        head_res = self.client.head("/robots.txt")
+        self.assertEqual(head_res.status_code, 200)
+        self.assertTrue(head_res["Content-Type"].startswith("text/plain"))
+        self.assertEqual(head_res.content, b"")
+
+        post_res = self.client.post("/robots.txt")
+        self.assertEqual(post_res.status_code, 405)
 
     def test_canonical_urls_ignore_host_and_query_params(self):
         checks = [
