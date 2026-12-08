@@ -1,41 +1,96 @@
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-{% if kind == 'search' %}
-  <circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>
+<svg{% if size %} width="{{ size }}" height="{{ size }}"{% else %} width="20" height="20"{% endif %}{% if icon_class %} class="{{ icon_class }}"{% endif %} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{% if kind == 'brand' %}
+  <path d="M12 2.5 19.5 6.8v8.6L12 19.7 4.5 15.4V6.8L12 2.5Z"/>
+  <path d="M12 7.2c1.8 2.4 3 4 3 5.7a3 3 0 1 1-6 0c0-1.7 1.2-3.3 3-5.7Z" fill="currentColor" fill-opacity=".22"/>
+  <path d="M7.5 19.8 12 22.3l4.5-2.5" opacity=".7"/>
+{% elif kind == 'honeycomb' %}
+  <path d="M12 2.5 16.5 5v5L12 12.5 7.5 10V5L12 2.5Z"/>
+  <path d="M7.5 10 12 12.5v5L7.5 20 3 17.5v-5L7.5 10Z"/>
+  <path d="M16.5 10 21 12.5v5L16.5 20 12 17.5v-5L16.5 10Z"/>
+{% elif kind == 'bee' %}
+  <ellipse cx="12" cy="14" rx="4.2" ry="5.2"/>
+  <path d="M8.1 12.6h7.8M8.3 15.6h7.4"/>
+  <path d="M12 8.8c-1.8-3.6-6.2-4.2-7.5-1.6-1 2 1.2 4.3 4.3 4.3"/>
+  <path d="M12 8.8c1.8-3.6 6.2-4.2 7.5-1.6 1 2-1.2 4.3-4.3 4.3"/>
+  <path d="M10.4 8.6 9.3 6.2M13.6 8.6l1.1-2.4"/>
+{% elif kind == 'honey-drop' %}
+  <path d="M12 3.2C15.8 8.2 18 11.4 18 14.8a6 6 0 1 1-12 0c0-3.4 2.2-6.6 6-11.6Z"/>
+  <path d="M9.6 14.8a2.5 2.5 0 0 0 2.4 2.5"/>
+{% elif kind == 'search' %}
+  <circle cx="11" cy="11" r="6.8"/>
+  <path d="m16.2 16.2 4.3 4.3"/>
 {% elif kind == 'bag' %}
-  <path d="M5 7h14l1 14H4L5 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/>
+  <path d="M6.2 7.5h11.6a1.5 1.5 0 0 1 1.5 1.4l.9 10.6a2 2 0 0 1-2 2.2H5.8a2 2 0 0 1-2-2.2l.9-10.6a1.5 1.5 0 0 1 1.5-1.4Z"/>
+  <path d="M8.8 7.5V6.2a3.2 3.2 0 0 1 6.4 0v1.3"/>
+  <path d="M12 12.3 14.2 13.6v2.5L12 17.4l-2.2-1.3v-2.5L12 12.3Z"/>
 {% elif kind == 'arrow' %}
-  <path d="m14 6-6 6 6 6M8 12h13"/>
+  <path d="M19.5 12H5.5"/>
+  <path d="m11 6.5-5.5 5.5 5.5 5.5"/>
+{% elif kind == 'arrow-up' %}
+  <path d="M12 19V5.5"/>
+  <path d="m6.5 11 5.5-5.5 5.5 5.5"/>
 {% elif kind == 'menu' %}
-  <path d="M4 6h16M4 12h16M4 18h16"/>
+  <path d="M4 6.5h16M4 12h16M4 17.5h11"/>
 {% elif kind == 'chevron' %}
-  <path d="m6 9 6 6 6-6"/>
+  <path d="m6.5 9.5 5.5 5.5 5.5-5.5"/>
 {% elif kind == 'shirt' %}
-  <path d="m16 3 6 4-3 5-3-2v11H8V10l-3 2-3-5 6-4a4 4 0 0 0 8 0Z"/>
+  <path d="m15.8 3.5 5.2 3.4-2.4 4.6-2.8-1.6v10.6H8.2V9.9l-2.8 1.6L3 6.9l5.2-3.4a3.8 3.8 0 0 0 7.6 0Z"/>
 {% elif kind == 'truck' %}
-  <path d="M1 4h13v13H1zM14 8h4l4 4v5h-8"/><circle cx="5" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>
+  <path d="M2.5 5.5h11.5v11H2.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z"/>
+  <path d="M14 9h4.2l3.3 3.4v4.1H14"/>
+  <circle cx="6.2" cy="18.2" r="2"/>
+  <circle cx="17.8" cy="18.2" r="2"/>
 {% elif kind == 'check' %}
-  <circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>
+  <path d="M12 2.8 19.6 7.2v9.6L12 21.2 4.4 16.8V7.2L12 2.8Z"/>
+  <path d="m8.6 12.2 2.3 2.4 4.7-5"/>
 {% elif kind == 'close' %}
-  <circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>
+  <path d="M12 2.8 19.6 7.2v9.6L12 21.2 4.4 16.8V7.2L12 2.8Z"/>
+  <path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/>
+{% elif kind == 'close-sm' %}
+  <path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>
+{% elif kind == 'warning' %}
+  <path d="M12 2.8 19.6 7.2v9.6L12 21.2 4.4 16.8V7.2L12 2.8Z"/>
+  <path d="M12 8.2v4.6M12 16.2h.01"/>
+{% elif kind == 'info' %}
+  <path d="M12 2.8 19.6 7.2v9.6L12 21.2 4.4 16.8V7.2L12 2.8Z"/>
+  <path d="M12 11.4v4.6M12 8.1h.01"/>
 {% elif kind == 'tag' %}
-  <path d="M20 13 13 20a2 2 0 0 1-3 0L2 12V2h10l8 8a2 2 0 0 1 0 3Z"/><circle cx="7" cy="7" r="1"/>
+  <path d="M20.2 12.8 12.8 20.2a2 2 0 0 1-2.8 0l-6.8-6.8V4.2a1 1 0 0 1 1-1h9.2l6.8 6.8a2 2 0 0 1 0 2.8Z"/>
+  <circle cx="8" cy="8" r="1.2"/>
 {% elif kind == 'grid' %}
-  <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+  <path d="M7.5 3.2 11 5.2v4L7.5 11.2 4 9.2v-4l3.5-2Z"/>
+  <path d="M16.5 3.2 20 5.2v4l-3.5 2L13 9.2v-4l3.5-2Z"/>
+  <path d="M12 11.8l3.5 2v4l-3.5 2-3.5-2v-4l3.5-2Z"/>
 {% elif kind == 'filter' %}
-  <path d="M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M10 15v6"/>
+  <path d="M4 6.5h16M4 12h16M4 17.5h16"/>
+  <circle cx="8.5" cy="6.5" r="2" fill="currentColor"/>
+  <circle cx="15.5" cy="12" r="2" fill="currentColor"/>
+  <circle cx="10.5" cy="17.5" r="2" fill="currentColor"/>
 {% elif kind == 'pin' %}
-  <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+  <path d="M19.5 10.2c0 5.8-7.5 11.3-7.5 11.3S4.5 16 4.5 10.2a7.5 7.5 0 1 1 15 0Z"/>
+  <path d="M12 7.5 14.4 8.9v2.8L12 13.1l-2.4-1.4V8.9L12 7.5Z"/>
 {% elif kind == 'edit' %}
-  <path d="m16 3 5 5-12 12-6 1 1-6Z"/><path d="m14 5 5 5"/>
+  <path d="m16.2 3.8 4 4L9.4 18.6 4.5 19.5l.9-4.9L16.2 3.8Z"/>
+  <path d="m13.8 6.2 4 4"/>
 {% elif kind == 'logout' %}
-  <path d="M9 4H4v16h5M9 12h12m-4-4 4 4-4 4"/>
+  <path d="M9.5 4.5H5.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5h4"/>
+  <path d="M10 12h10.5m-4-4 4 4-4 4"/>
 {% elif kind == 'phone' %}
-  <path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.7 19.7 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.4 2.7a2 2 0 0 1-.6 1.7l-1.3 1.3a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 1.7-.6l2.7.4a2 2 0 0 1 1.7 2Z"/>
+  <path d="M21.2 16.6v2.8a2 2 0 0 1-2.2 2 19.2 19.2 0 0 1-8.4-3 18.8 18.8 0 0 1-5.8-5.8 19.2 19.2 0 0 1-3-8.4A2 2 0 0 1 3.8 2h2.8a2 2 0 0 1 2 1.7c.1.9.3 1.8.7 2.6a2 2 0 0 1-.5 2.1l-1.2 1.2a15.5 15.5 0 0 0 5.8 5.8l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.6 2.6.7a2 2 0 0 1 1.9 2.2Z"/>
 {% elif kind == 'mail' %}
-  <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>
+  <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+  <path d="m4 6.5 8 6 8-6"/>
 {% elif kind == 'clock' %}
-  <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+  <path d="M12 2.8 19.6 7.2v9.6L12 21.2 4.4 16.8V7.2L12 2.8Z"/>
+  <path d="M12 7.5v4.8l3.2 2"/>
+{% elif kind == 'package' %}
+  <path d="M12 2.8 20 7.3v9.4L12 21.2 4 16.7V7.3L12 2.8Z"/>
+  <path d="M12 12v9.2M20 7.3 12 12 4 7.3M16 5.1 8 9.6"/>
+{% elif kind == 'sparkles' %}
+  <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/>
+  <path d="m18.5 16 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/>
 {% else %}
-  <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+  <circle cx="12" cy="8.2" r="3.8"/>
+  <path d="M4.8 20.5a7.2 7.2 0 0 1 14.4 0"/>
 {% endif %}
 </svg>
