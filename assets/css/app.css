@@ -151,7 +151,7 @@
 .header-search .field-input:focus { background:white; border-color:var(--honey-deep); box-shadow:0 0 0 3px rgb(245 166 35 / .24); }
 .header-search button { position:absolute; inset-inline-start:0; top:0; height:48px; width:48px; display:grid; place-items:center; color:var(--honey-deep); border-radius:var(--shop-radius-control); transition:color var(--shop-fast) var(--shop-ease); }
 .header-search button:hover { color:var(--honey-espresso); }
-.search-key { position:absolute; inset-inline-end:var(--shop-space-3); top:12px; padding:0 var(--shop-space-2); border:1px solid var(--honey-line-strong); border-radius:var(--shop-radius-sm); background:var(--shop-paper); font:var(--shop-text-xs)/24px var(--shop-font-latin); color:var(--shop-secondary-text); }
+.search-key { position:absolute; inset-inline-end:var(--shop-space-3); top:12px; padding:0 var(--shop-space-2); border:1px solid var(--honey-line-strong); border-radius:var(--shop-radius-sm); background:var(--shop-paper); font:var(--shop-text-xs)/24px var(--shop-font-latin); color:var(--shop-secondary-text); pointer-events:none; }
 .header-actions { display:flex; align-items:center; gap:var(--shop-space-2); margin-inline-start:auto; }
 .header-actions a { white-space:nowrap; }
 .cart-count { display:grid; place-items:center; min-width:24px; height:24px; padding-inline:var(--shop-space-1); border-radius:var(--shop-radius-sm); background:var(--honey-primary); color:var(--honey-espresso); font-size:var(--shop-text-xs); font-weight:800; }
@@ -185,7 +185,7 @@
 .footer-columns a:hover { color:var(--honey-accent); text-decoration:underline; }
 .footer-contact { display:flex; gap:var(--shop-space-2); align-items:center; margin-top:var(--shop-space-3); }
 .footer-contact svg { color:var(--honey-accent); flex:none; }
-.footer-seal { display:inline-flex; padding:var(--shop-space-3); border-radius:var(--shop-radius); background:rgb(255 255 255 / .96); border:1px solid rgb(247 193 72 / .35); box-shadow:var(--shop-shadow); }
+.footer-seal { display:inline-flex; padding:var(--shop-space-3); border-radius:var(--shop-radius); background:rgb(255 255 255 / .96); border:1px solid rgb(247 193 72 / .35); box-shadow:var(--shop-shadow); color:var(--honey-espresso); font-size:var(--shop-text-xs); }
 .footer-bottom { display:flex; justify-content:space-between; gap:var(--shop-space-4); padding-block:var(--shop-space-6); border-top:1px solid rgb(247 193 72 / .18); font-size:var(--shop-text-xs); color:#DFC9A4; }
 
 /* Editorial collection: real product photography frames a warm honey-kissed shopping brief. */

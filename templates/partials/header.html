@@ -15,7 +15,7 @@
       <label for="header-search" class="sr-only">جستجوی محصول</label>
       <input id="header-search" name="q" type="search" maxlength="100" value="{{ request.GET.q }}" class="field-input" placeholder="چه لباسی جست‌وجو می‌کنید؟">
       <button type="submit" aria-label="جستجو">{% include 'partials/icon.html' with kind='search' %}</button>
-      <kbd class="search-key" dir="ltr" hidden data-search-shortcut>Ctrl K</kbd>
+      <kbd class="search-key" hidden data-search-shortcut><bdi dir="ltr">Ctrl K</bdi></kbd>
     </form>
     <div class="header-actions">
       <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="btn-ghost">
