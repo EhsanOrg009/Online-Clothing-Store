@@ -1,37 +1,81 @@
-/* Fashion identity, shared by storefront and the native Django admin. */
+/* Mini Kandoo (مینی کندو) — Honeycomb & Honey design tokens, shared by storefront and native Django admin. */
 :root {
-  --shop-primary: #6D214F;
-  --shop-primary-hover: #54173B;
-  --shop-coral: #F26B5B;
-  --shop-background: #F7F7F8;
-  --shop-paper: #FFFFFF;
-  --shop-ink: #1D1B20;
-  --shop-ink-soft: #49454F;
-  --shop-muted: #73717A;
-  --shop-secondary-text: #68666F; /* AA body text on the main background. */
-  --shop-line: #E8E5EA;
-  --shop-sand: #F7F7F8;
-  --shop-accent: var(--shop-primary);
-  --shop-accent-dark: var(--shop-primary-hover);
-  --shop-accent-soft: #F6EDF3;
-  --shop-coral-soft: #FFF0ED;
-  --shop-sale: #D92D45;
-  --shop-danger-text: #BD2039;
-  --shop-success: #16805D;
-  --shop-success-text: #126E50;
-  --shop-warning: #B7791F;
-  --shop-warning-text: #80520F;
-  --shop-info: #2563EB;
+  /* Core brand palette */
+  --honey-primary: #F5A623;
+  --honey-primary-hover: #E5940F;
+  --honey-primary-active: #D4850A;
+  --honey-accent: #F7C148;
+  --honey-accent-light: #FDE49C;
+  --honey-deep: #8A5400;         /* AA accent text on white/cream (5.6–6.1:1) */
+  --honey-deep-hover: #6E4200;
+  --honey-soft: #FFF3D6;         /* Soft honey surface tint */
+  --honey-soft-hover: #FCE6B0;
+
+  /* Secondary dark honey-brown (espresso / hive wood) */
+  --honey-espresso: #3B2A1A;
+  --honey-espresso-deep: #2A1D12;
+  --honey-espresso-soft: #5A4330;
+  --honey-muted: #6D5642;        /* AA muted/secondary text on cream & white (6.6–7.2:1) */
+
+  /* Warm cream backgrounds & surfaces */
+  --honey-bg: #FFFBF2;
+  --honey-cream: #FFF6E2;
+  --honey-paper: #FFFFFF;
+  --honey-line: #EBDDC4;
+  --honey-line-strong: #D9C199;
+
+  /* Legacy --shop-* token mappings (preserved for component & admin compatibility) */
+  --shop-primary: var(--honey-deep);
+  --shop-primary-hover: var(--honey-deep-hover);
+  --shop-primary-btn: var(--honey-primary);
+  --shop-primary-btn-hover: var(--honey-primary-hover);
+  --shop-primary-btn-fg: var(--honey-espresso);
+  --shop-coral: var(--honey-primary);
+  --shop-gold: var(--honey-accent);
+  --shop-espresso: var(--honey-espresso);
+  --shop-espresso-deep: var(--honey-espresso-deep);
+  --shop-background: var(--honey-bg);
+  --shop-paper: var(--honey-paper);
+  --shop-ink: var(--honey-espresso);
+  --shop-ink-soft: var(--honey-espresso-soft);
+  --shop-muted: var(--honey-muted);
+  --shop-secondary-text: var(--honey-muted);
+  --shop-line: var(--honey-line);
+  --shop-line-strong: var(--honey-line-strong);
+  --shop-sand: var(--honey-cream);
+  --shop-accent: var(--honey-deep);
+  --shop-accent-dark: var(--honey-deep-hover);
+  --shop-accent-soft: var(--honey-soft);
+  --shop-coral-soft: #FFF5DD;
+
+  /* Semantic status colors (WCAG AA compliant) */
+  --shop-sale: #B92D21;
+  --shop-danger-text: #B52E20;
+  --shop-success: #1E6B4B;
+  --shop-success-text: #195C40;
+  --shop-warning: #A66800;
+  --shop-warning-text: #7D4F00;
+  --shop-info: #2457A6;
   --shop-success-soft: #EAF6F0;
-  --shop-warning-soft: #FFF5E5;
-  --shop-danger-soft: #FFF0F2;
+  --shop-warning-soft: #FFF4D9;
+  --shop-danger-soft: #FFF1EE;
   --shop-info-soft: #EDF3FF;
-  --shop-gradient: linear-gradient(135deg, #6D214F 0%, #F26B5B 100%);
+
+  /* Brand gradients & patterns */
+  --shop-gradient: linear-gradient(135deg, #3B2A1A 0%, #6D4518 55%, #B87414 100%);
+  --shop-honey-gradient: linear-gradient(135deg, #F7C148 0%, #F5A623 55%, #E5940F 100%);
+  --shop-honey-sheen: linear-gradient(180deg, #FFFDF7 0%, #FFF6E2 100%);
+  --honeycomb-pattern-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66ZM28 98L0 82L0 50L28 66L56 50L56 82L28 98Z' fill='none' stroke='%23C98718' stroke-opacity='0.11' stroke-width='1.1'/%3E%3C/svg%3E");
+  --honeycomb-pattern-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66ZM28 98L0 82L0 50L28 66L56 50L56 82L28 98Z' fill='none' stroke='%23F7C148' stroke-opacity='0.13' stroke-width='1.1'/%3E%3C/svg%3E");
+
+  /* Typography */
   --shop-font: "Vazirmatn", "Inter", ui-sans-serif, system-ui, sans-serif;
   --shop-font-latin: "Inter", ui-sans-serif, system-ui, sans-serif;
   --shop-text-xs: 12px; --shop-text-sm: 14px; --shop-text-base: 16px;
   --shop-text-lg: 18px; --shop-text-xl: 24px; --shop-text-2xl: 32px;
   --shop-text-3xl: 40px; --shop-text-4xl: 48px;
+
+  /* Spacing & layout */
   --shop-space-1: 4px; --shop-space-2: 8px; --shop-space-3: 12px;
   --shop-space-4: 16px; --shop-space-6: 24px; --shop-space-8: 32px;
   --shop-space-10: 40px; --shop-space-12: 48px; --shop-space-16: 64px;
@@ -39,9 +83,14 @@
   --shop-radius-sm: 8px; --shop-radius-control: 12px;
   --shop-radius: 16px; --shop-radius-feature: 24px;
   --shop-container: 1440px;
-  --shop-shadow: 0 2px 4px rgb(29 27 32 / .02), 0 8px 24px rgb(109 33 79 / .06);
-  --shop-shadow-raised: 0 4px 8px rgb(29 27 32 / .04), 0 16px 40px rgb(109 33 79 / .10);
-  --shop-shadow-overlay: 0 8px 24px rgb(29 27 32 / .10), 0 24px 64px rgb(109 33 79 / .16);
+
+  /* Warm honey-brown elevation shadows */
+  --shop-shadow: 0 2px 4px rgb(59 42 26 / .03), 0 8px 24px rgb(59 42 26 / .06);
+  --shop-shadow-raised: 0 4px 10px rgb(59 42 26 / .05), 0 18px 40px rgb(138 84 0 / .11);
+  --shop-shadow-overlay: 0 10px 28px rgb(59 42 26 / .12), 0 24px 64px rgb(59 42 26 / .18);
+  --shop-shadow-honey: 0 6px 20px rgb(245 166 35 / .28);
+
+  /* Motion */
   --shop-fast: 150ms; --shop-motion: 220ms; --shop-slow: 320ms;
   --shop-ease: cubic-bezier(.2,.8,.2,1);
   color-scheme: light;
@@ -53,7 +102,7 @@
 @font-face { font-family: Vazirmatn; font-weight: 800; font-display: swap; src: url('../fonts/Vazirmatn-ExtraBold.woff2') format('woff2'); }
 @font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url('../fonts/InterVariable.woff2') format('woff2'); }
 :lang(en), bdi[dir=ltr], input[dir=ltr] { font-family: var(--shop-font-latin); }
-:focus-visible { outline: 3px solid var(--shop-primary); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--honey-deep); outline-offset: 3px; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
