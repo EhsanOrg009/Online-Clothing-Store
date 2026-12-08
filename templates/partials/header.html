@@ -2,14 +2,14 @@
 <header class="shop-header">
   <div class="service-strip">
     <div class="container-page">
-      <p class="shipping-note">{% if FREE_SHIPPING_MIN_AMOUNT %}ارسال رایگان برای خرید از {{ FREE_SHIPPING_MIN_AMOUNT|currency }}{% else %}هزینه ارسال سفارش: {{ SHIPPING_FEE|currency }}{% endif %}</p>
-      <a href="tel:{{ STORE_PHONE }}">{% include 'partials/icon.html' with kind='phone' %} پشتیبانی <bdi dir="ltr">{{ STORE_PHONE }}</bdi></a>
+      <p class="shipping-note">{% include 'partials/icon.html' with kind='honey-drop' size='15' %}<span>{% if FREE_SHIPPING_MIN_AMOUNT %}ارسال رایگان برای خرید از {{ FREE_SHIPPING_MIN_AMOUNT|currency }}{% else %}هزینه ارسال سفارش: {{ SHIPPING_FEE|currency }}{% endif %}</span></p>
+      <a href="tel:{{ STORE_PHONE }}">{% include 'partials/icon.html' with kind='phone' size='15' %} پشتیبانی <bdi dir="ltr">{{ STORE_PHONE }}</bdi></a>
     </div>
   </div>
   <div class="container-page header-row">
     <a href="{% url 'store:home' %}" class="wordmark">
-      <span class="brand-symbol">{% include 'partials/icon.html' with kind='shirt' %}</span>
-      <span>{{ STORE_NAME }}<small>انتخابی برای پوشیدن</small></span>
+      <span class="brand-symbol">{% include 'partials/icon.html' with kind='brand' size='24' %}</span>
+      <span>{{ STORE_NAME }}<small>کندوی استایل و پوشاک</small></span>
     </a>
     <form action="{% url 'store:search' %}" method="get" role="search" class="header-search">
       <label for="header-search" class="sr-only">جستجوی محصول</label>
