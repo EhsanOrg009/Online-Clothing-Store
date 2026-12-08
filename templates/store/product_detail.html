@@ -14,7 +14,7 @@
           <img id="product-image" src="{{ images.0.image.url }}" alt="{{ images.0.alt|default:product.name }}" width="900" height="1200" fetchpriority="high">
           <button type="button" class="gallery-zoom btn-outline btn-sm" data-gallery-zoom hidden aria-haspopup="dialog">{% include 'partials/icon.html' with kind='search' %} بزرگ‌نمایی تصویر</button>
         {% else %}
-          <div class="media-fallback">{% include 'partials/icon.html' with kind='shirt' %}<p>تصویری برای این محصول ثبت نشده است</p></div>
+          <div class="media-fallback">{% include 'partials/icon.html' with kind='honeycomb' size='44' %}<p>تصویری برای این محصول ثبت نشده است</p></div>
         {% endif %}
       </div>
       {% if images|length > 1 %}
@@ -67,7 +67,7 @@
       <details><summary>اطلاعات ارسال</summary><p class="px-6 pb-6 text-sm leading-7">روش ارسال و آدرس گیرنده در مرحله تکمیل خرید نمایش داده می‌شود. برای پرسش درباره شرایط بازگشت کالا با پشتیبانی تماس بگیرید.</p></details>
     </div>
   </section>
-  {% if related_products %}<section class="collection-section"><div class="section-head"><div><h2 class="section-title">از همین دسته</h2><p class="section-note">انتخاب‌های دیگری برای مقایسه</p></div><a class="link-arrow" href="{% url 'store:category' product.category.slug %}">همه محصولات دسته</a></div><div class="product-grid">{% for product in related_products %}{% include 'partials/product_card.html' %}{% endfor %}</div></section>{% endif %}
+  {% if related_products %}<section class="collection-section"><div class="section-head"><div><h2 class="section-title">از همین دسته</h2><p class="section-note">انتخاب‌های دیگری برای مقایسه</p></div><a class="link-arrow" href="{% url 'store:category' product.category.slug %}">همه محصولات دسته {% include 'partials/icon.html' with kind='arrow' size='16' %}</a></div><div class="product-grid">{% for product in related_products %}{% include 'partials/product_card.html' %}{% endfor %}</div></section>{% endif %}
 </div>
 {% if images %}
 <dialog class="gallery-dialog" id="gallery-dialog" aria-labelledby="gallery-dialog-title">

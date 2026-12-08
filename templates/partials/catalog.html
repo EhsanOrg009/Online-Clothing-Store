@@ -32,7 +32,7 @@
         {% include 'partials/pagination_v2.html' %}
       {% else %}
         <div class="empty-state">
-          <span class="result-symbol">{% include 'partials/icon.html' with kind='search' %}</span>
+          <span class="result-symbol">{% include 'partials/icon.html' with kind='bee' size='28' %}</span>
           <h2 class="text-xl">{% if is_search %}نتیجه‌ای پیدا نشد{% else %}محصولی با این مشخصات پیدا نشد{% endif %}</h2>
           <p>عبارت جستجو یا فیلترهای رنگ، سایز و قیمت را تغییر دهید.</p>
           <a class="btn-primary" href="{% url 'store:product_list' %}">مشاهده همه محصولات</a>

@@ -13,7 +13,7 @@
 <div>
 <h1 class="section-title">دسته‌بندی محصولات</h1><p class="mt-3 text-muted">مجموعه موردنظر خود را انتخاب کنید.</p>
 </div><a class="btn-outline" href="{% url 'store:product_list' %}">همه محصولات</a>
-</div>{% if categories %}{% include 'partials/category_directory.html' %}{% else %}<div class="empty-state"><span class="result-symbol">{% include 'partials/icon.html' with kind='grid' %}</span>
+</div>{% if categories %}{% include 'partials/category_directory.html' %}{% else %}<div class="empty-state"><span class="result-symbol">{% include 'partials/icon.html' with kind='honeycomb' size='28' %}</span>
 <h2>هنوز دسته‌بندی‌ای ثبت نشده است</h2><a class="btn-primary" href="{% url 'store:product_list' %}">بررسی فروشگاه</a>
 </div>{% endif %}</div>
 {% endblock %}
