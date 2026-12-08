@@ -1,9 +1,9 @@
 <div class="container-page py-10 sm:py-16">
   <div class="auth-layout">
     <aside class="auth-story" aria-label="حساب فروشگاه">
-      <p class="text-lg font-semibold">{{ STORE_NAME }}</p>
+      <p class="auth-brand">{% include 'partials/icon.html' with kind='brand' size='24' %}<span>{{ STORE_NAME }}</span></p>
       <div><h2>{% if verifying %}یک قدم تا<br>حساب شما{% else %}همهٔ خریدها،<br>در حساب شما.{% endif %}</h2><p class="mt-6 leading-8">آدرس‌های تحویل را ذخیره کنید و سفارش‌ها و وضعیت پرداخت را در یک محل ببینید.</p></div>
-      {% include 'partials/icon.html' with kind='shirt' %}
+      {% include 'partials/icon.html' with kind='honeycomb' size='64' %}
     </aside>
     <section class="auth-form">
       <span class="result-symbol">{% include 'partials/icon.html' %}</span>

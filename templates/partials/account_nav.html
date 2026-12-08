@@ -1,5 +1,5 @@
 <nav class="account-nav" aria-label="حساب کاربری">
-  <p>حساب شما</p>
+  <p>{% include 'partials/icon.html' with kind='honeycomb' size='18' %} حساب شما</p>
   <a class="chip" href="{% url 'accounts:profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}>{% include 'partials/icon.html' %} اطلاعات حساب</a>
   <a class="chip" href="{% url 'orders:list' %}" {% if request.resolver_match.namespace == 'orders' %}aria-current="page"{% endif %}>{% include 'partials/icon.html' with kind='bag' %} سفارش‌ها</a>
   <a class="chip" href="{% url 'accounts:address_list' %}" {% if 'address' in request.resolver_match.url_name %}aria-current="page"{% endif %}>{% include 'partials/icon.html' with kind='pin' %} آدرس‌ها</a>

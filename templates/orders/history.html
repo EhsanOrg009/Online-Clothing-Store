@@ -17,7 +17,7 @@
 <div class="flex flex-wrap gap-2"><a class="btn-outline btn-sm" href="{% url 'orders:detail' order.order_number %}">جزئیات و پیگیری</a>{% if order.can_pay %}<form method="post" action="{% url 'orders:pay' order.order_number %}">{% csrf_token %}<button class="btn-primary btn-sm" type="submit">پرداخت سفارش</button>
 </form>{% endif %}</div>
 </div>
-</article>{% endfor %}</div>{% include 'partials/pagination_v2.html' %}{% else %}<div class="empty-state"><span class="result-symbol">{% include 'partials/icon.html' with kind='bag' %}</span>
+</article>{% endfor %}</div>{% include 'partials/pagination_v2.html' %}{% else %}<div class="empty-state"><span class="result-symbol">{% include 'partials/icon.html' with kind='honeycomb' size='28' %}</span>
 <h2 class="text-xl">هنوز سفارشی ثبت نکرده‌اید</h2><p>پس از ثبت اولین خرید، وضعیت آن را اینجا دنبال کنید.</p><a class="btn-primary" href="{% url 'store:product_list' %}">مشاهده محصولات</a>
 </div>{% endif %}</div>
 </div>
