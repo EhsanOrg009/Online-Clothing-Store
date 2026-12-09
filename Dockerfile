@@ -37,14 +37,14 @@ RUN npm run build
 # ---------------------------------------------------------------------
 FROM python:3.14-slim-bookworm AS builder
 
-# ایندکس بسته‌ها باید با `uv.lock` یکی باشد؛ قفل این پروژه روی آینه‌ی
-# Tsinghua resolve شده است. اگر جای دیگری resolve کردید، هنگام build عوض کنید:
-#     docker compose build --build-arg UV_DEFAULT_INDEX=https://pypi.org/simple
-ARG UV_DEFAULT_INDEX=https://pypi.tuna.tsinghua.edu.cn/simple
+# ایندکس بسته‌ها باید با `uv.lock` هماهنگ باشد (`pypi.org`). در صورت نیاز به آینه‌ی دیگر هنگام build عوض کنید:
+#     UV_DEFAULT_INDEX=https://mirrors.aliyun.com/pypi/simple docker compose up --build
+ARG UV_DEFAULT_INDEX=https://pypi.org/simple
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \
+    UV_HTTP_TIMEOUT=120 \
     # خواندن بسته‌ها توسط uv
     UV_DEFAULT_INDEX=${UV_DEFAULT_INDEX} \
     # نصب خودِ uv توسط pip از همان ایندکس

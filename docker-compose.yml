@@ -100,6 +100,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        UV_DEFAULT_INDEX: ${UV_DEFAULT_INDEX:-https://pypi.org/simple}
     restart: unless-stopped
     environment:
       <<: *app-env
