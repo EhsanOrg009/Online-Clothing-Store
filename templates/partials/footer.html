@@ -1,5 +1,13 @@
 {% load static shop_extras %}
 <div class="footer-wrap relative z-[1]">
+  <div class="container-page footer-meadow" aria-hidden="true">
+    <svg class="blossom--blush" width="36" height="36"><use href="#mk-flower"/></svg>
+    <svg class="footer-meadow__bee" width="64" height="52"><use href="#mk-bee"/></svg>
+    <svg width="24" height="29"><use href="#mk-drop"/></svg>
+    <svg class="blossom--peach bee-desktop-only" width="32" height="32"><use href="#mk-flower"/></svg>
+    <svg class="bee-flip bee-desktop-only" width="54" height="44"><use href="#mk-bee"/></svg>
+    <svg class="bee-desktop-only" width="20" height="24"><use href="#mk-drop"/></svg>
+  </div>
   <div class="footer-drip" aria-hidden="true">
     <svg viewBox="0 0 1440 56" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M0 30C96 10 192 8 288 24C384 40 468 46 564 26C660 6 756 4 852 22C948 40 1044 46 1140 26C1236 8 1340 10 1440 24V56H0V30Z" fill="#F5A623" fill-opacity=".28"/>
@@ -13,9 +21,9 @@
         <span>{{ STORE_NAME }}<small>کندوی پوشاک زنانه و کودک</small></span>
       </a>
       <div class="footer-meadow-note" aria-hidden="true">
-        <span class="footer-floral-dot is-blush"><svg width="19" height="19"><use href="#mk-flower"/></svg></span>
-        <span class="footer-floral-dot is-bee"><svg width="31" height="25"><use href="#mk-bee"/></svg></span>
-        <span class="footer-floral-dot is-mint"><svg width="15" height="15"><use href="#mk-sparkle"/></svg></span>
+        <span class="footer-floral-dot is-blush"><svg width="25" height="25"><use href="#mk-flower"/></svg></span>
+        <span class="footer-floral-dot is-bee"><svg width="40" height="32"><use href="#mk-bee"/></svg></span>
+        <span class="footer-floral-dot is-mint"><svg width="19" height="19"><use href="#mk-sparkle"/></svg></span>
       </div>
       <a class="btn-outline footer-top-btn" href="#main">{% include 'partials/icon.html' with kind='arrow-up' size='18' %} بازگشت به بالای صفحه</a>
     </div>

@@ -52,7 +52,7 @@
             {% if message.tags == 'error' %}
               {% include 'partials/icon.html' with kind='close' size='18' %}
             {% elif message.tags == 'success' %}
-              <span class="toast-bee-badge"><svg width="26" height="21"><use href="#mk-bee"/></svg></span>
+              <span class="toast-bee-badge" aria-hidden="true"><svg width="33" height="27"><use href="#mk-bee"/></svg></span>
             {% elif message.tags == 'warning' %}
               {% include 'partials/icon.html' with kind='warning' size='18' %}
             {% else %}

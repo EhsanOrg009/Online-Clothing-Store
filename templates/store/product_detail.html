@@ -70,13 +70,7 @@
     </div>
   </section>
   {% if related_products %}
-  <div class="honey-divider" aria-hidden="true">
-    <span class="honey-divider__cluster">
-      <span class="text-[#E88CA9]"><svg width="18" height="18"><use href="#mk-flower"/></svg></span>
-      <span class="honey-divider__badge">{% include 'partials/icon.html' with kind='honeycomb' size='16' %}</span>
-      <span class="text-[#7CCBA2]"><svg width="14" height="14"><use href="#mk-sparkle"/></svg></span>
-    </span>
-  </div>
+  {% include 'partials/honey_divider.html' %}
   <section class="collection-section"><div class="section-head section-head--inverse" data-reveal><div><h2 class="section-title">از همین دسته</h2><p class="section-note">انتخاب‌های دیگری برای مقایسه</p></div><a class="link-arrow" href="{% url 'store:category' product.category.slug %}">همه محصولات دسته {% include 'partials/icon.html' with kind='arrow' size='16' %}</a></div><div class="product-grid">{% for product in related_products %}{% include 'partials/product_card.html' %}{% endfor %}</div></section>{% endif %}
 </div>
 {% if images %}
