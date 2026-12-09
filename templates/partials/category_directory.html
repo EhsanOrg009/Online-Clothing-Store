@@ -1,9 +1,22 @@
 <div class="category-directory">
   {% for category in categories %}
-    <a class="category-entry" href="{% url 'store:category' category.slug %}">
+    {% with cat=category.name|default:'' %}
+    <a class="category-entry" data-reveal href="{% url 'store:category' category.slug %}"{% if 'بچ' in cat or 'کودک' in cat or 'نوزاد' in cat or 'دختر' in cat or 'پسر' in cat %} data-audience="kids"{% elif 'زن' in cat or 'بانو' in cat or 'مانتو' in cat or 'شومیز' in cat or 'شال' in cat or 'روسری' in cat %} data-audience="women"{% endif %}>
       {% if category.image %}<img src="{{ category.image.url }}" alt="{{ category.name }}" width="160" height="192" loading="lazy">{% else %}<span class="category-placeholder">{% include 'partials/icon.html' with kind='honeycomb' size='28' %}</span>{% endif %}
-      <span class="flex-1"><strong>{{ category.name }}</strong>{% if category.description %}<span class="block text-sm text-muted">{{ category.description|truncatechars:100 }}</span>{% endif %}<span class="text-xs text-muted">{{ category.product_count }} محصول در این دسته</span></span>
+      <span class="flex-1">
+        <span class="flex flex-wrap items-center gap-2">
+          <strong class="!mb-0">{{ category.name }}</strong>
+          {% if 'بچ' in cat or 'کودک' in cat or 'نوزاد' in cat or 'دختر' in cat or 'پسر' in cat %}
+            <span class="badge-mint">کودک</span>
+          {% elif 'زن' in cat or 'بانو' in cat or 'مانتو' in cat or 'شومیز' in cat or 'شال' in cat or 'روسری' in cat %}
+            <span class="badge-blush">زنانه</span>
+          {% endif %}
+        </span>
+        {% if category.description %}<span class="mt-2 block text-sm text-muted">{{ category.description|truncatechars:100 }}</span>{% endif %}
+        <span class="mt-1 block text-xs text-muted">{{ category.product_count }} محصول در این دسته</span>
+      </span>
       {% include 'partials/icon.html' with kind='arrow' %}
     </a>
+    {% endwith %}
   {% endfor %}
 </div>

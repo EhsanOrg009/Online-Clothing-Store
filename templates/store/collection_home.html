@@ -1,5 +1,6 @@
 {% extends 'store/home.html' %}
 {% load shop_extras %}
+{% block bee_scene %}whimsical{% endblock %}
 {% block content %}
 <div class="container-page">
   <section class="collection-hero" aria-labelledby="collection-title">
@@ -8,12 +9,28 @@
     {% else %}
       <div class="collection-photo hero-fallback">{% include 'partials/icon.html' with kind='honeycomb' size='160' %}</div>
     {% endif %}
+
+    <div class="hero-fantasy-layer" aria-hidden="true" data-motion-watch>
+      <span class="hero-bee hero-bee--one"><svg width="48" height="39"><use href="#mk-bee"/></svg></span>
+      <span class="hero-bee hero-bee--two"><svg width="40" height="32" class="bee-flip"><use href="#mk-bee"/></svg></span>
+      <span class="hero-float hero-float--blush"><svg width="26" height="26"><use href="#mk-flower"/></svg></span>
+      <span class="hero-float hero-float--lavender"><svg width="18" height="18"><use href="#mk-sparkle"/></svg></span>
+      <span class="hero-float hero-float--drop"><svg width="18" height="22"><use href="#mk-drop"/></svg></span>
+    </div>
+
     <div class="collection-copy">
       <span class="hero-eyebrow">{% include 'partials/icon.html' with kind='honey-drop' size='14' %} کالکشن تازهٔ {{ STORE_NAME }}</span>
       <h1 id="collection-title">به سلیقهٔ خودتان<br>لباس بپوشید.</h1>
-      <p>از یک رنگ تازه تا لباس هر روز؛ مجموعهٔ {{ STORE_NAME }} را ببینید و انتخابی پیدا کنید که به شما می‌آید.</p>
+      <p>از یک رنگ تازه تا لباس هر روز؛ مجموعهٔ پوشاک زنانه و کودک {{ STORE_NAME }} را ببینید و انتخابی پیدا کنید که به شما می‌آید.</p>
+      <div class="hero-audience-pills">
+        <span class="badge-blush">{% include 'partials/icon.html' with kind='flower' size='14' %} استایل لطیف زنانه</span>
+        <span class="badge-mint">{% include 'partials/icon.html' with kind='sparkles' size='14' %} دنیای شاد کودکانه</span>
+      </div>
       <div class="hero-actions">
-        <a class="btn-primary btn-lg" href="{% url 'store:product_list' %}">کشف مجموعه</a>
+        <a class="btn-primary btn-lg btn-bee-perch" href="{% url 'store:product_list' %}">
+          <span class="btn-bee-perch__bee" aria-hidden="true"><svg width="22" height="18"><use href="#mk-bee"/></svg></span>
+          <span>کشف مجموعه</span>
+        </a>
         <a class="btn-outline" href="{% url 'store:product_list' %}?sort=newest">تازه رسیده‌ها</a>
       </div>
     </div>
@@ -21,40 +38,104 @@
       <div class="collection-caption"><a href="{% url 'store:product_detail' hero_image.product.slug %}"><span><small>در این مجموعه</small>{{ hero_image.product.name }}</span>{% include 'partials/icon.html' with kind='arrow' %}</a></div>
     {% endif %}
   </section>
+
   <div class="service-row">
     <p><span class="service-badge">{% include 'partials/icon.html' with kind='shirt' %}</span><span>انتخاب رنگ و سایز با موجودی مشخص</span></p>
-    <p><span class="service-badge">{% include 'partials/icon.html' with kind='check' %}</span><span>جزئیات خرید و پرداخت در حساب شما</span></p>
+    <p><span class="service-badge">{% include 'partials/icon.html' with kind='flower' %}</span><span>جزئیات خرید و پرداخت در حساب شما</span></p>
     <p><span class="service-badge">{% include 'partials/icon.html' with kind='truck' %}</span><span>{% if FREE_SHIPPING_MIN_AMOUNT %}ارسال رایگان از {{ FREE_SHIPPING_MIN_AMOUNT|currency }}{% else %}هزینه ارسال: {{ SHIPPING_FEE|currency }}{% endif %}</span></p>
   </div>
+
+  <section class="audience-duo" aria-label="دنیای پوشاک زنانه و کودک" data-reveal>
+    <article class="audience-card audience-card--women">
+      <div class="audience-card__copy">
+        <span class="badge-blush">{% include 'partials/icon.html' with kind='flower' size='13' %} بوتیک بانوان</span>
+        <h3>ظرافت و آرامش در پوشاک زنانه</h3>
+        <p>برش‌های امروزی، رنگ‌های ملایم و پارچه‌های خوش‌فرم برای استایل روزمره و مهمانی.</p>
+        <a class="link-arrow" href="{% url 'store:product_list' %}">مرور پوشاک فروشگاه {% include 'partials/icon.html' with kind='arrow' size='16' %}</a>
+      </div>
+      <div class="audience-card__art" aria-hidden="true">
+        <svg width="58" height="58" viewBox="0 0 64 64" fill="none">
+          <g color="#E88CA9"><use href="#mk-flower" x="6" y="6" width="26" height="26"/></g>
+          <g color="#E5940F"><use href="#mk-hex" x="34" y="32" width="24" height="24"/></g>
+          <use href="#mk-bee" x="14" y="18" width="42" height="34"/>
+        </svg>
+      </div>
+    </article>
+    <article class="audience-card audience-card--kids">
+      <div class="audience-card__copy">
+        <span class="badge-lavender">{% include 'partials/icon.html' with kind='sparkles' size='13' %} کندوی کوچک</span>
+        <h3>لباس‌های راحت و شاد کودکانه</h3>
+        <p>طرح‌های دوست‌داشتنی، لطیف و بادوام برای روزهای پرجنب‌وجوش و شیرین بچه‌ها.</p>
+        <a class="link-arrow" href="{% url 'store:categories' %}">مشاهده دسته‌بندی‌ها {% include 'partials/icon.html' with kind='arrow' size='16' %}</a>
+      </div>
+      <div class="audience-card__art" aria-hidden="true">
+        <svg width="58" height="58" viewBox="0 0 64 64" fill="none">
+          <g color="#7CCBA2"><use href="#mk-sparkle" x="8" y="8" width="18" height="18"/></g>
+          <g color="#B396F2"><use href="#mk-flower" x="34" y="8" width="24" height="24"/></g>
+          <use href="#mk-drop" x="8" y="34" width="16" height="20"/>
+          <g class="bee-flip" transform="translate(58 0) scale(-1 1)"><use href="#mk-bee" x="8" y="20" width="42" height="34"/></g>
+        </svg>
+      </div>
+    </article>
+  </section>
+
   {% if categories %}
-    <section class="collection-section" aria-labelledby="categories-title">
+    <section class="collection-section" aria-labelledby="categories-title" data-reveal>
       <div class="section-head"><div><h2 class="section-title" id="categories-title">از کدام مجموعه شروع می‌کنید؟</h2><p class="section-note">لباس موردنظر را در دستهٔ خودش پیدا کنید.</p></div><a class="link-arrow" href="{% url 'store:categories' %}">همه دسته‌بندی‌ها {% include 'partials/icon.html' with kind='arrow' size='16' %}</a></div>
       {% include 'partials/category_directory.html' %}
     </section>
   {% endif %}
+
   {% if featured %}
-    <div class="honey-divider" aria-hidden="true"><span class="honey-divider__badge">{% include 'partials/icon.html' with kind='honeycomb' size='16' %}</span></div>
+    <div class="honey-divider" aria-hidden="true">
+      <span class="honey-divider__cluster">
+        <span class="text-[#E88CA9]"><svg width="16" height="16"><use href="#mk-flower"/></svg></span>
+        <span class="honey-divider__badge">{% include 'partials/icon.html' with kind='honeycomb' size='16' %}</span>
+        <span class="text-[#7CCBA2]"><svg width="15" height="15"><use href="#mk-sparkle"/></svg></span>
+      </span>
+    </div>
     <section class="collection-section" aria-labelledby="featured-title">
-      <div class="section-head"><div><h2 class="section-title" id="featured-title">انتخاب‌های فروشگاه</h2><p class="section-note">نگاهی نزدیک‌تر به محصولات منتخب {{ STORE_NAME }}</p></div><a class="link-arrow" href="{% url 'store:product_list' %}">دیدن همه محصولات {% include 'partials/icon.html' with kind='arrow' size='16' %}</a></div>
+      <div class="section-head" data-reveal><div><h2 class="section-title" id="featured-title">انتخاب‌های فروشگاه</h2><p class="section-note">نگاهی نزدیک‌تر به محصولات منتخب {{ STORE_NAME }}</p></div><a class="link-arrow" href="{% url 'store:product_list' %}">دیدن همه محصولات {% include 'partials/icon.html' with kind='arrow' size='16' %}</a></div>
       <div class="product-grid">{% for product in featured %}{% include 'partials/product_card.html' %}{% endfor %}</div>
     </section>
   {% endif %}
+
   {% if new_arrivals %}
     <section class="collection-section" aria-labelledby="new-title">
-      <div class="section-head"><div><h2 class="section-title" id="new-title">تازه رسیده</h2><p class="section-note">جدیدترین انتخاب‌ها را مرور کنید.</p></div><div class="collection-actions"><a class="link-arrow" href="{% url 'store:product_list' %}?sort=newest">همه تازه‌ها {% include 'partials/icon.html' with kind='arrow' size='16' %}</a><span class="rail-controls" hidden data-rail-controls><button class="btn-outline btn-icon" type="button" data-rail-step="-1" data-rail-target="new-products" aria-label="محصولات قبلی">{% include 'partials/icon.html' with kind='arrow' %}</button><button class="btn-outline btn-icon" type="button" data-rail-step="1" data-rail-target="new-products" aria-label="محصولات بعدی">{% include 'partials/icon.html' with kind='arrow' %}</button></span></div></div>
+      <div class="section-head" data-reveal><div><h2 class="section-title" id="new-title">تازه رسیده</h2><p class="section-note">جدیدترین انتخاب‌ها را مرور کنید.</p></div><div class="collection-actions"><a class="link-arrow" href="{% url 'store:product_list' %}?sort=newest">همه تازه‌ها {% include 'partials/icon.html' with kind='arrow' size='16' %}</a><span class="rail-controls" hidden data-rail-controls><button class="btn-outline btn-icon" type="button" data-rail-step="-1" data-rail-target="new-products" aria-label="محصولات قبلی">{% include 'partials/icon.html' with kind='arrow' %}</button><button class="btn-outline btn-icon" type="button" data-rail-step="1" data-rail-target="new-products" aria-label="محصولات بعدی">{% include 'partials/icon.html' with kind='arrow' %}</button></span></div></div>
       <div class="product-rail" id="new-products" tabindex="0" role="region" aria-label="تازه رسیده‌ها؛ برای دیدن محصولات بیشتر پیمایش کنید">{% for product in new_arrivals %}{% include 'partials/product_card.html' %}{% endfor %}</div>
     </section>
   {% endif %}
+
   {% if discounted %}
-    <section class="collection-section" aria-labelledby="sale-title">
+    <div class="honey-wave-divider" aria-hidden="true">
+      <svg viewBox="0 0 1200 28" preserveAspectRatio="none">
+        <path d="M0 14C100 3 200 25 300 14C400 3 500 25 600 14C700 3 800 25 900 14C1000 3 1100 25 1200 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 6"/>
+        <circle cx="600" cy="14" r="4.5" fill="#F5A623"/>
+        <circle cx="300" cy="14" r="3" fill="#E88CA9"/>
+        <circle cx="900" cy="14" r="3" fill="#7CCBA2"/>
+      </svg>
+    </div>
+    <section class="collection-section" aria-labelledby="sale-title" data-reveal>
       <div class="sale-showcase">
-        <div class="sale-copy"><span>{% include 'partials/icon.html' with kind='honey-drop' size='28' %}</span><h2 id="sale-title">همان انتخاب،<br>با قیمت تازه.</h2><p>قیمت پیش از تخفیف، قیمت فعلی و میزان صرفه‌جویی را کنار هم ببینید.</p><a class="btn-outline" href="{% url 'store:product_list' %}?discount_only=on">همه تخفیف‌ها</a></div>
+        <div class="sale-copy">
+          <span><svg width="32" height="26" aria-hidden="true"><use href="#mk-bee"/></svg></span>
+          <h2 id="sale-title">همان انتخاب،<br>با قیمت تازه.</h2>
+          <p>قیمت پیش از تخفیف، قیمت فعلی و میزان صرفه‌جویی را کنار هم ببینید.</p>
+          <a class="btn-outline" href="{% url 'store:product_list' %}?discount_only=on">همه تخفیف‌ها</a>
+        </div>
         <div class="product-rail" tabindex="0" role="region" aria-label="محصولات تخفیف‌دار">{% for product in discounted %}{% include 'partials/product_card.html' %}{% endfor %}</div>
       </div>
     </section>
   {% endif %}
+
   {% if not new_arrivals and not featured and not discounted %}
-    <section class="empty-state mt-8"><span class="result-symbol">{% include 'partials/icon.html' with kind='bee' size='28' %}</span><h2 class="text-xl">هنوز محصولی در فروشگاه منتشر نشده است</h2><p>پس از انتشار محصولات، قیمت و موجودی آن‌ها در این بخش نمایش داده می‌شود.</p><a class="btn-outline" href="{% url 'store:categories' %}">بررسی دسته‌بندی‌ها</a></section>
+    <section class="empty-state mt-8">
+      {% include 'partials/bee_vignette.html' %}
+      <h2 class="text-xl">هنوز محصولی در فروشگاه منتشر نشده است</h2>
+      <p>پس از انتشار محصولات، قیمت و موجودی آن‌ها در این بخش نمایش داده می‌شود.</p>
+      <a class="btn-outline" href="{% url 'store:categories' %}">بررسی دسته‌بندی‌ها</a>
+    </section>
   {% endif %}
 </div>
 {% endblock %}
