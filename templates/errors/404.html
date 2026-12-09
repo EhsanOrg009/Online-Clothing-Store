@@ -4,10 +4,10 @@
 {% block content %}
 <div class="container-page py-12">
 <section class="error-panel mx-auto max-w-xl text-center">
-<span class="result-symbol">{% include 'partials/icon.html' with kind='bee' size='30' %}</span>
+{% include 'partials/bee_vignette.html' with mood='error' %}
 <p class="error-code">۴۰۴</p>
 <h1 class="section-title mt-5">{% if csrf_failure %}اعتبار فرم پایان یافته است{% else %}صفحه موردنظر پیدا نشد{% endif %}</h1><p class="my-6 text-sm leading-7 text-muted">{% if csrf_failure %}صفحه را دوباره باز کنید و فرم را ارسال کنید.{% else %}آدرس را بررسی کنید. ممکن است محصول دیگر در فروشگاه منتشر نباشد.{% endif %}</p>
-<div class="flex flex-wrap justify-center gap-3"><a class="btn-primary" href="{% url 'store:home' %}">صفحه اصلی</a><a class="btn-outline" href="{% url 'store:product_list' %}">مشاهده محصولات</a>
+<div class="flex flex-wrap justify-center gap-3"><a class="btn-primary btn-bee-perch" href="{% url 'store:home' %}"><span class="btn-bee-perch__bee" aria-hidden="true"><svg width="20" height="16"><use href="#mk-bee"/></svg></span><span>صفحه اصلی</span></a><a class="btn-outline" href="{% url 'store:product_list' %}">مشاهده محصولات</a>
 </div>
 </section>
 </div>

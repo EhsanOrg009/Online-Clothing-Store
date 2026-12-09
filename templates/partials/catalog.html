@@ -8,10 +8,16 @@
       {% elif is_search %}<li aria-hidden="true">/</li><li aria-current="page">جستجو</li>{% endif %}
     </ol>
   </nav>
-  <header class="page-heading">
+  {% with cat=category.name|default:'' %}
+  <header class="page-heading"{% if 'بچ' in cat or 'کودک' in cat or 'نوزاد' in cat or 'دختر' in cat or 'پسر' in cat %} data-audience="kids"{% elif 'زن' in cat or 'بانو' in cat or 'مانتو' in cat or 'شومیز' in cat or 'شال' in cat or 'روسری' in cat %} data-audience="women"{% endif %}>
+    <span class="page-heading__decor" aria-hidden="true">
+      <span class="text-[#E88CA9]"><svg width="22" height="22"><use href="#mk-flower"/></svg></span>
+      <span class="text-[#E5940F]"><svg width="20" height="20"><use href="#mk-hex"/></svg></span>
+    </span>
     <h1 class="section-title">{% if is_search %}{% if query %}نتایج جستجو برای «{{ query }}»{% else %}جستجوی محصولات{% endif %}{% else %}{{ category.name|default:'همه محصولات' }}{% endif %}</h1>
     {% if category.description %}<p class="mt-3 max-w-2xl text-muted">{{ category.description }}</p>{% else %}<p class="section-note">رنگ و سایز دلخواهتان را پیدا کنید؛ قیمت و موجودی را پیش از خرید ببینید.</p>{% endif %}
   </header>
+  {% endwith %}
   <div class="catalog-layout">
     <details class="catalog-filters" open data-catalog-filters>
       <summary>{% include 'partials/icon.html' with kind='filter' %} جستجو و فیلتر محصولات</summary>
@@ -32,10 +38,10 @@
         {% include 'partials/pagination_v2.html' %}
       {% else %}
         <div class="empty-state">
-          <span class="result-symbol">{% include 'partials/icon.html' with kind='bee' size='28' %}</span>
+          {% include 'partials/bee_vignette.html' with mood='search' %}
           <h2 class="text-xl">{% if is_search %}نتیجه‌ای پیدا نشد{% else %}محصولی با این مشخصات پیدا نشد{% endif %}</h2>
           <p>عبارت جستجو یا فیلترهای رنگ، سایز و قیمت را تغییر دهید.</p>
-          <a class="btn-primary" href="{% url 'store:product_list' %}">مشاهده همه محصولات</a>
+          <a class="btn-primary btn-bee-perch" href="{% url 'store:product_list' %}"><span class="btn-bee-perch__bee" aria-hidden="true"><svg width="20" height="16"><use href="#mk-bee"/></svg></span><span>مشاهده همه محصولات</span></a>
         </div>
       {% endif %}
     </section>

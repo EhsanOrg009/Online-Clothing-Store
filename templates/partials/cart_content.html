@@ -21,6 +21,6 @@
 </section>
 <aside class="workflow-summary">{% include 'partials/order_summary.html' %}{% if not totals.shipping_fee %}<p class="alert alert-success mt-3">هزینه ارسال این سبد رایگان است.</p>{% elif FREE_SHIPPING_MIN_AMOUNT %}<p class="mt-3 text-sm text-muted">ارسال رایگان برای مبلغ کالاها از {{ FREE_SHIPPING_MIN_AMOUNT|currency }} پس از تخفیف</p>{% endif %}<a class="btn-primary btn-lg mt-5 w-full" href="{% url 'orders:checkout' %}">تکمیل خرید</a><a class="btn-outline mt-3 w-full" href="{% url 'store:product_list' %}">ادامه خرید</a>
 </aside>
-</div>{% else %}<div class="empty-state"><span class="result-symbol">{% include 'partials/icon.html' with kind='bee' size='30' %}</span>
-<h2 class="section-title">سبد خرید شما خالی است</h2><p>رنگ و سایز لباس موردنظر را انتخاب کنید تا به سبد خرید اضافه شود.</p><a class="btn-primary" href="{% url 'store:product_list' %}">مشاهده محصولات</a>
+</div>{% else %}<div class="empty-state">{% include 'partials/bee_vignette.html' %}
+<h2 class="section-title">سبد خرید شما خالی است</h2><p>رنگ و سایز لباس موردنظر را انتخاب کنید تا به سبد خرید اضافه شود.</p><a class="btn-primary btn-bee-perch" href="{% url 'store:product_list' %}"><span class="btn-bee-perch__bee" aria-hidden="true"><svg width="20" height="16"><use href="#mk-bee"/></svg></span><span>مشاهده محصولات</span></a>
 </div>{% endif %}

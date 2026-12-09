@@ -26,7 +26,9 @@
     </section>
     <section class="product-info" aria-labelledby="product-title">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <a class="text-sm text-accent" href="{% url 'store:category' product.category.slug %}">{{ product.category.name }}</a>
+        {% with cat=product.category.name|default:'' %}
+        <a class="{% if 'بچ' in cat or 'کودک' in cat or 'نوزاد' in cat or 'دختر' in cat or 'پسر' in cat %}badge-mint{% elif 'زن' in cat or 'بانو' in cat or 'مانتو' in cat or 'شومیز' in cat or 'شال' in cat or 'روسری' in cat %}badge-blush{% else %}badge-gold{% endif %}" href="{% url 'store:category' product.category.slug %}">{{ product.category.name }}</a>
+        {% endwith %}
         {% if product.is_in_stock %}<span class="badge-success">موجود در انبار</span>{% else %}<span class="badge-muted">ناموجود</span>{% endif %}
       </div>
       <h1 id="product-title">{{ product.name }}</h1>
@@ -52,7 +54,7 @@
           <p class="variant-feedback" id="variant-feedback" role="status" aria-live="polite">رنگ و سایز را انتخاب کنید تا موجودی این ترکیب نمایش داده شود.</p>
           <div class="purchase-controls">
             <div><label class="field-label mb-2 block" for="id_quantity">تعداد</label><div class="qty-pill"><button type="button" class="btn-ghost" data-product-qty="-1" aria-label="کاهش تعداد">−</button><input class="w-16 bg-transparent text-center" id="id_quantity" name="quantity" type="number" min="1" max="{{ max_quantity }}" value="1" inputmode="numeric"><button type="button" class="btn-ghost" data-product-qty="1" aria-label="افزایش تعداد">+</button></div></div>
-            <button class="btn-primary btn-lg btn-block" type="submit" {% if not product.is_in_stock %}disabled{% endif %}>{% include 'partials/icon.html' with kind='bag' %} افزودن به سبد خرید</button>
+            <button class="btn-primary btn-lg btn-block btn-bee-perch" type="submit" data-add-cart-btn {% if not product.is_in_stock %}disabled{% endif %}><span class="btn-bee-perch__bee" aria-hidden="true"><svg width="22" height="18"><use href="#mk-bee"/></svg></span>{% include 'partials/icon.html' with kind='bag' %} <span>افزودن به سبد خرید</span></button>
           </div>
         </form>
       {% else %}<div class="alert alert-info">ترکیب رنگ و سایز قابل خریدی برای این محصول ثبت نشده است.</div>{% endif %}
@@ -67,7 +69,15 @@
       <details><summary>اطلاعات ارسال</summary><p class="px-6 pb-6 text-sm leading-7">روش ارسال و آدرس گیرنده در مرحله تکمیل خرید نمایش داده می‌شود. برای پرسش درباره شرایط بازگشت کالا با پشتیبانی تماس بگیرید.</p></details>
     </div>
   </section>
-  {% if related_products %}<section class="collection-section"><div class="section-head"><div><h2 class="section-title">از همین دسته</h2><p class="section-note">انتخاب‌های دیگری برای مقایسه</p></div><a class="link-arrow" href="{% url 'store:category' product.category.slug %}">همه محصولات دسته {% include 'partials/icon.html' with kind='arrow' size='16' %}</a></div><div class="product-grid">{% for product in related_products %}{% include 'partials/product_card.html' %}{% endfor %}</div></section>{% endif %}
+  {% if related_products %}
+  <div class="honey-divider" aria-hidden="true">
+    <span class="honey-divider__cluster">
+      <span class="text-[#E88CA9]"><svg width="15" height="15"><use href="#mk-flower"/></svg></span>
+      <span class="honey-divider__badge">{% include 'partials/icon.html' with kind='honeycomb' size='16' %}</span>
+      <span class="text-[#7CCBA2]"><svg width="14" height="14"><use href="#mk-sparkle"/></svg></span>
+    </span>
+  </div>
+  <section class="collection-section"><div class="section-head" data-reveal><div><h2 class="section-title">از همین دسته</h2><p class="section-note">انتخاب‌های دیگری برای مقایسه</p></div><a class="link-arrow" href="{% url 'store:category' product.category.slug %}">همه محصولات دسته {% include 'partials/icon.html' with kind='arrow' size='16' %}</a></div><div class="product-grid">{% for product in related_products %}{% include 'partials/product_card.html' %}{% endfor %}</div></section>{% endif %}
 </div>
 {% if images %}
 <dialog class="gallery-dialog" id="gallery-dialog" aria-labelledby="gallery-dialog-title">

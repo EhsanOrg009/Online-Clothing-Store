@@ -14,5 +14,5 @@
     {% endfor %}
   </div>
 {% else %}
-  <div class="empty-state"><span class="result-symbol">{% include 'partials/icon.html' with kind='pin' %}</span><h2 class="text-xl">هنوز آدرسی ثبت نکرده‌اید</h2><p>آدرس تحویل را ذخیره کنید تا هنگام خرید به‌آسانی انتخاب کنید.</p><a class="btn-primary" href="{% url 'accounts:address_create' %}">افزودن آدرس</a></div>
+  <div class="empty-state">{% include 'partials/bee_vignette.html' with mood='order' %}<h2 class="text-xl">هنوز آدرسی ثبت نکرده‌اید</h2><p>آدرس تحویل را ذخیره کنید تا هنگام خرید به‌آسانی انتخاب کنید.</p><a class="btn-primary" href="{% url 'accounts:address_create' %}">افزودن آدرس</a></div>
 {% endif %}

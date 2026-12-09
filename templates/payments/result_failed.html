@@ -1,3 +1,4 @@
 {% extends 'base.html' %}
+{% block bee_scene %}minimal{% endblock %}
 {% block title %}پرداخت ناموفق | {{ STORE_NAME }}{% endblock %}
 {% block content %}{% include 'partials/payment_result.html' with result='failed' %}{% endblock %}
