@@ -26,7 +26,7 @@
 }
 @layer base {
   html { scroll-padding-top: 8.5rem; }
-  body { font-family: var(--shop-font); background: var(--shop-background); color: var(--shop-ink); line-height: 1.8; }
+  body { font-family: var(--shop-font); color: var(--shop-ink); line-height: 1.8; }
   h1,h2,h3,h4 { font-weight: 700; line-height: 1.5; color: var(--shop-ink); }
   img { max-width: 100%; }
   button, input, select, textarea { font: inherit; }
@@ -138,9 +138,16 @@
 .animate-pulse-soft { animation: honey-pulse 1.8s var(--shop-ease) infinite; }
 @keyframes honey-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.92); } }
 
+/* The footer's honeycomb background also covers the storefront canvas and service strip. */
+body,.site-footer,.service-strip {
+  background:var(--honey-espresso);
+  background-image:var(--honeycomb-pattern-dark);
+  background-size:56px 98px;
+}
+
 /* Storefront chrome: dark honey-brown service strip, warm ivory header, honey-gold accents. */
 .shop-header { position:sticky; top:0; z-index:40; background:var(--shop-paper); box-shadow:var(--shop-shadow); border-bottom:1px solid var(--shop-line); }
-.service-strip { background:var(--honey-espresso); background-image:var(--honeycomb-pattern-dark); background-size:56px 98px; color:var(--honey-bg); font-size:var(--shop-text-xs); border-bottom:2px solid var(--honey-primary); }
+.service-strip { color:var(--honey-bg); font-size:var(--shop-text-xs); border-bottom:2px solid var(--honey-primary); }
 .service-strip > div { display:flex; justify-content:space-between; align-items:center; gap:var(--shop-space-4); padding-block:var(--shop-space-2); }
 .service-strip p { display:flex; align-items:center; gap:var(--shop-space-2); color:#F7ECD6; }
 .service-strip a { display:flex; gap:var(--shop-space-2); align-items:center; color:var(--honey-bg); font-weight:500; transition:color var(--shop-fast) var(--shop-ease); }
@@ -179,7 +186,7 @@
 .footer-wrap { margin-top:var(--shop-space-20); }
 .footer-drip { display:block; width:100%; overflow:hidden; line-height:0; color:var(--honey-espresso); }
 .footer-drip svg { display:block; width:100%; height:44px; }
-.site-footer { margin-top:0; background:var(--honey-espresso); background-image:var(--honeycomb-pattern-dark); background-size:56px 98px; color:#F2E4CA; border-top:0; }
+.site-footer { margin-top:0; color:#F2E4CA; border-top:0; }
 .site-footer h2 { color:var(--honey-bg); }
 .site-footer .wordmark { color:var(--honey-bg); }
 .site-footer .wordmark small { color:#DFC9A4; }
@@ -222,6 +229,10 @@
 .collection-section { padding-top:var(--shop-space-12); }
 .section-head .section-title { margin:0; }
 .section-note { color:var(--shop-secondary-text); font-size:var(--shop-text-sm); margin-top:var(--shop-space-2); }
+.section-head--inverse h2 { color:var(--honey-bg); }
+.section-head--inverse .section-note { color:var(--honey-line); }
+.section-head--inverse .link-arrow { color:var(--honey-accent-light); }
+.section-head--inverse .link-arrow:hover { color:var(--honey-bg); }
 
 .product-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--shop-space-6); }
 .product-card { position:relative; min-width:0; background:var(--shop-paper); border:1px solid var(--shop-line); border-radius:var(--shop-radius); overflow:hidden; box-shadow:var(--shop-shadow); transition:transform var(--shop-motion) var(--shop-ease), box-shadow var(--shop-motion) var(--shop-ease), border-color var(--shop-motion) var(--shop-ease); }
@@ -260,9 +271,14 @@
 .sort-form select { width:auto; max-width:100%; }
 .catalog-layout .product-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 
-.breadcrumbs { font-size:var(--shop-text-xs); color:var(--shop-secondary-text); margin-block:var(--shop-space-4) var(--shop-space-6); }
+.breadcrumbs { font-size:var(--shop-text-xs); color:var(--honey-line); margin-block:var(--shop-space-4) var(--shop-space-6); }
 .breadcrumbs ol { display:flex; gap:var(--shop-space-3); flex-wrap:wrap; align-items:center; }
-.breadcrumbs a:hover { color:var(--honey-deep); text-decoration:underline; }
+.breadcrumbs a:hover { color:var(--honey-accent); text-decoration:underline; }
+.breadcrumbs :focus-visible,
+.section-head--inverse :focus-visible,
+.pagination :focus-visible,
+.gallery-thumbs button:focus-visible,
+.collection-section > .product-rail:focus-visible { outline-color:var(--honey-accent); }
 
 .product-layout { display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:var(--shop-space-8); align-items:start; }
 .product-gallery { display:flex; flex-direction:column; min-width:0; }
@@ -511,11 +527,6 @@ body[data-bee-scene="minimal"] .bee-ambient-stage { display:none!important; }
 body:not([data-bee-scene="whimsical"]) .bee-whimsical-only { display:none!important; }
 body[data-bee-scene="calm"] .bee-ambient-bee { opacity:.48; }
 body[data-bee-scene="calm"] .bee-drift { opacity:.28; }
-
-.bee-meadow-wash { position:absolute; inset:0; pointer-events:none; }
-.bee-meadow-wash--top { background:radial-gradient(circle 420px at 88% 12%, rgb(252 232 238 / .38), transparent 70%); }
-.bee-meadow-wash--mid { background:radial-gradient(circle 460px at 10% 48%, rgb(241 235 255 / .32), transparent 72%); }
-.bee-meadow-wash--bottom { background:radial-gradient(circle 430px at 84% 86%, rgb(231 246 238 / .34), transparent 72%); }
 
 .bee-ambient-item { position:absolute; pointer-events:none; }
 .bee-ambient-bee { --bee-wing-play:running; will-change:transform; filter:drop-shadow(0 6px 12px rgb(59 42 26 / .1)); }

@@ -81,7 +81,7 @@
 
   {% if categories %}
     <section class="collection-section" aria-labelledby="categories-title" data-reveal>
-      <div class="section-head"><div><h2 class="section-title" id="categories-title">از کدام مجموعه شروع می‌کنید؟</h2><p class="section-note">لباس موردنظر را در دستهٔ خودش پیدا کنید.</p></div><a class="link-arrow" href="{% url 'store:categories' %}">همه دسته‌بندی‌ها {% include 'partials/icon.html' with kind='arrow' size='16' %}</a></div>
+      <div class="section-head section-head--inverse"><div><h2 class="section-title" id="categories-title">از کدام مجموعه شروع می‌کنید؟</h2><p class="section-note">لباس موردنظر را در دستهٔ خودش پیدا کنید.</p></div><a class="link-arrow" href="{% url 'store:categories' %}">همه دسته‌بندی‌ها {% include 'partials/icon.html' with kind='arrow' size='16' %}</a></div>
       {% include 'partials/category_directory.html' %}
     </section>
   {% endif %}
@@ -95,14 +95,14 @@
       </span>
     </div>
     <section class="collection-section" aria-labelledby="featured-title">
-      <div class="section-head" data-reveal><div><h2 class="section-title" id="featured-title">انتخاب‌های فروشگاه</h2><p class="section-note">نگاهی نزدیک‌تر به محصولات منتخب {{ STORE_NAME }}</p></div><a class="link-arrow" href="{% url 'store:product_list' %}">دیدن همه محصولات {% include 'partials/icon.html' with kind='arrow' size='16' %}</a></div>
+      <div class="section-head section-head--inverse" data-reveal><div><h2 class="section-title" id="featured-title">انتخاب‌های فروشگاه</h2><p class="section-note">نگاهی نزدیک‌تر به محصولات منتخب {{ STORE_NAME }}</p></div><a class="link-arrow" href="{% url 'store:product_list' %}">دیدن همه محصولات {% include 'partials/icon.html' with kind='arrow' size='16' %}</a></div>
       <div class="product-grid">{% for product in featured %}{% include 'partials/product_card.html' %}{% endfor %}</div>
     </section>
   {% endif %}
 
   {% if new_arrivals %}
     <section class="collection-section" aria-labelledby="new-title">
-      <div class="section-head" data-reveal><div><h2 class="section-title" id="new-title">تازه رسیده</h2><p class="section-note">جدیدترین انتخاب‌ها را مرور کنید.</p></div><div class="collection-actions"><a class="link-arrow" href="{% url 'store:product_list' %}?sort=newest">همه تازه‌ها {% include 'partials/icon.html' with kind='arrow' size='16' %}</a><span class="rail-controls" hidden data-rail-controls><button class="btn-outline btn-icon" type="button" data-rail-step="-1" data-rail-target="new-products" aria-label="محصولات قبلی">{% include 'partials/icon.html' with kind='arrow' %}</button><button class="btn-outline btn-icon" type="button" data-rail-step="1" data-rail-target="new-products" aria-label="محصولات بعدی">{% include 'partials/icon.html' with kind='arrow' %}</button></span></div></div>
+      <div class="section-head section-head--inverse" data-reveal><div><h2 class="section-title" id="new-title">تازه رسیده</h2><p class="section-note">جدیدترین انتخاب‌ها را مرور کنید.</p></div><div class="collection-actions"><a class="link-arrow" href="{% url 'store:product_list' %}?sort=newest">همه تازه‌ها {% include 'partials/icon.html' with kind='arrow' size='16' %}</a><span class="rail-controls" hidden data-rail-controls><button class="btn-outline btn-icon" type="button" data-rail-step="-1" data-rail-target="new-products" aria-label="محصولات قبلی">{% include 'partials/icon.html' with kind='arrow' %}</button><button class="btn-outline btn-icon" type="button" data-rail-step="1" data-rail-target="new-products" aria-label="محصولات بعدی">{% include 'partials/icon.html' with kind='arrow' %}</button></span></div></div>
       <div class="product-rail" id="new-products" tabindex="0" role="region" aria-label="تازه رسیده‌ها؛ برای دیدن محصولات بیشتر پیمایش کنید">{% for product in new_arrivals %}{% include 'partials/product_card.html' %}{% endfor %}</div>
     </section>
   {% endif %}
