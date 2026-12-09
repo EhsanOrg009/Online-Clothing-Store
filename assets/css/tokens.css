@@ -24,6 +24,36 @@
   --honey-line: #EBDDC4;
   --honey-line-strong: #D9C199;
 
+  /* Whimsical meadow pastels (used sparingly for women's & kids' accents; WCAG AA 6.5:1+ ink tokens) */
+  --pastel-blush: #FCE8EE;
+  --pastel-blush-soft: #FFF5F8;
+  --pastel-blush-border: #F2C2D2;
+  --pastel-blush-accent: #E88CA9;
+  --pastel-blush-ink: #842644;
+
+  --pastel-peach: #FFEFE3;
+  --pastel-peach-soft: #FFF8F2;
+  --pastel-peach-border: #F5CBAE;
+  --pastel-peach-accent: #F2A36B;
+  --pastel-peach-ink: #823B12;
+
+  --pastel-lavender: #F1EBFF;
+  --pastel-lavender-soft: #F9F6FF;
+  --pastel-lavender-border: #D6C6FA;
+  --pastel-lavender-accent: #B396F2;
+  --pastel-lavender-ink: #4E3184;
+
+  --pastel-mint: #E7F6EE;
+  --pastel-mint-soft: #F3FBF7;
+  --pastel-mint-border: #B8E1CA;
+  --pastel-mint-accent: #7CCBA2;
+  --pastel-mint-ink: #1B5E3F;
+
+  /* Frosted honey-glass & meadow sheen surfaces */
+  --honey-glass: rgb(255 253 248 / .84);
+  --honey-glass-strong: rgb(255 253 249 / .92);
+  --honey-glass-border: rgb(245 166 35 / .34);
+
   /* Legacy --shop-* token mappings (preserved for component & admin compatibility) */
   --shop-primary: var(--honey-deep);
   --shop-primary-hover: var(--honey-deep-hover);
@@ -65,8 +95,12 @@
   --shop-gradient: linear-gradient(135deg, #3B2A1A 0%, #6D4518 55%, #B87414 100%);
   --shop-honey-gradient: linear-gradient(135deg, #F7C148 0%, #F5A623 55%, #E5940F 100%);
   --shop-honey-sheen: linear-gradient(180deg, #FFFDF7 0%, #FFF6E2 100%);
+  --shop-meadow-sheen: linear-gradient(135deg, #FFFDF8 0%, #FFF3D6 48%, #FCE8EE 100%);
+  --shop-kids-sheen: linear-gradient(135deg, #FFFDF8 0%, #FFEFE3 42%, #F1EBFF 76%, #E7F6EE 100%);
+  --shop-women-sheen: linear-gradient(135deg, #FFFDF8 0%, #FFF3D6 46%, #FCE8EE 100%);
   --honeycomb-pattern-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66ZM28 98L0 82L0 50L28 66L56 50L56 82L28 98Z' fill='none' stroke='%23C98718' stroke-opacity='0.11' stroke-width='1.1'/%3E%3C/svg%3E");
   --honeycomb-pattern-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66ZM28 98L0 82L0 50L28 66L56 50L56 82L28 98Z' fill='none' stroke='%23F7C148' stroke-opacity='0.13' stroke-width='1.1'/%3E%3C/svg%3E");
+  --honeycomb-pattern-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='110' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66ZM28 98L0 82L0 50L28 66L56 50L56 82L28 98Z' fill='none' stroke='%23D89620' stroke-opacity='0.085' stroke-width='1'/%3E%3C/svg%3E");
 
   /* Typography */
   --shop-font: "Vazirmatn", "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -93,6 +127,7 @@
   /* Motion */
   --shop-fast: 150ms; --shop-motion: 220ms; --shop-slow: 320ms;
   --shop-ease: cubic-bezier(.2,.8,.2,1);
+  --shop-spring: cubic-bezier(.34,1.42,.64,1);
   color-scheme: light;
 }
 @font-face { font-family: Vazirmatn; font-weight: 400; font-display: swap; src: url('../fonts/Vazirmatn-Regular.woff2') format('woff2'); }
