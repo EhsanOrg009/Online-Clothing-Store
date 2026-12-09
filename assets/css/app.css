@@ -518,7 +518,7 @@ body[data-bee-scene="calm"] .bee-drift { opacity:.28; }
 .bee-meadow-wash--bottom { background:radial-gradient(circle 430px at 84% 86%, rgb(231 246 238 / .34), transparent 72%); }
 
 .bee-ambient-item { position:absolute; pointer-events:none; }
-.bee-ambient-bee { will-change:transform; filter:drop-shadow(0 6px 12px rgb(59 42 26 / .1)); }
+.bee-ambient-bee { --bee-wing-play:running; will-change:transform; filter:drop-shadow(0 6px 12px rgb(59 42 26 / .1)); }
 .bee-ambient-bee--one { top:164px; inset-inline-end:30px; opacity:.82; animation:mk-flight-arc-a 16s ease-in-out infinite; }
 .bee-ambient-bee--two { bottom:15%; inset-inline-start:34px; opacity:.76; animation:mk-flight-arc-b 19s ease-in-out infinite; }
 
@@ -528,9 +528,9 @@ body[data-bee-scene="calm"] .bee-drift { opacity:.28; }
 .bee-drift--petal { top:73%; inset-inline-start:30px; color:var(--pastel-lavender-accent); opacity:.42; animation:mk-float-spin 18s ease-in-out infinite reverse; }
 .bee-drift--sparkle { top:45%; inset-inline-start:38px; color:var(--pastel-mint-accent); opacity:.58; animation:mk-twinkle 5.4s ease-in-out infinite; }
 
-/* Wing flutter inside SVG <symbol> (controlled via inheritable --bee-wing-play) */
-.mk-bee-wing-front { transform-origin:32px 23px; animation:mk-wing-front .42s ease-in-out infinite alternate; animation-play-state:var(--bee-wing-play, running); }
-.mk-bee-wing-back { transform-origin:35px 23px; animation:mk-wing-back .42s ease-in-out infinite alternate; animation-play-state:var(--bee-wing-play, running); }
+/* Wing flutter inside SVG <symbol> (paused by default; enabled only on active/hovered bees) */
+.mk-bee-wing-front { transform-origin:32px 23px; animation:mk-wing-front .42s ease-in-out infinite alternate; animation-play-state:var(--bee-wing-play, paused); }
+.mk-bee-wing-back { transform-origin:35px 23px; animation:mk-wing-back .42s ease-in-out infinite alternate; animation-play-state:var(--bee-wing-play, paused); }
 
 @keyframes mk-wing-front { from { transform:rotate(-6deg) scaleY(1); } to { transform:rotate(10deg) scaleY(.86); } }
 @keyframes mk-wing-back { from { transform:rotate(6deg) scaleY(.9); } to { transform:rotate(-8deg) scaleY(1.03); } }
@@ -584,9 +584,9 @@ html[data-tab-hidden="true"] *,
 
 /* Hero whimsical stage: flying bees & blossoms framing the copy card without covering photography */
 .hero-fantasy-layer { position:absolute; inset:0; z-index:2; pointer-events:none; overflow:hidden; }
-.hero-bee { position:absolute; will-change:transform; filter:drop-shadow(0 8px 16px rgb(59 42 26 / .16)); }
-.hero-bee--one { top:22px; inset-inline-start:38%; animation:mk-hero-glide-a 11s ease-in-out infinite; }
-.hero-bee--two { bottom:92px; inset-inline-end:36px; animation:mk-hero-glide-b 13.5s ease-in-out infinite; }
+.hero-bee { position:absolute; --bee-wing-play:running; will-change:transform; filter:drop-shadow(0 8px 16px rgb(59 42 26 / .16)); }
+.hero-bee--one { top:32px; inset-inline-start:49%; animation:mk-hero-glide-a 11s ease-in-out infinite; }
+.hero-bee--two { bottom:112px; inset-inline-end:58px; animation:mk-hero-glide-b 13.5s ease-in-out infinite; }
 .hero-float { position:absolute; pointer-events:none; }
 .hero-float--blush { top:30px; inset-inline-start:24px; color:var(--pastel-blush-accent); opacity:.86; animation:mk-float-spin 12s ease-in-out infinite; }
 .hero-float--lavender { bottom:28px; inset-inline-start:42%; color:var(--pastel-lavender-accent); opacity:.82; animation:mk-twinkle 4.8s ease-in-out infinite; }
@@ -623,7 +623,8 @@ html[data-tab-hidden="true"] *,
 .cart-count.is-bouncing { animation:mk-cart-pop .48s var(--shop-spring); }
 @keyframes mk-cart-pop { 0% { transform:scale(1); } 45% { transform:scale(1.32); } 100% { transform:scale(1); } }
 .header-cart-btn:hover .cart-count { transform:scale(1.08); }
-.toast-bee-badge { display:grid; place-items:center; width:34px; height:34px; border-radius:11px; background:rgb(255 253 247 / .95); box-shadow:0 3px 10px rgb(0 0 0 / .14); }
+.toast-bee-badge { --bee-wing-play:running; display:grid; place-items:center; width:34px; height:34px; border-radius:11px; background:rgb(255 253 247 / .95); box-shadow:0 3px 10px rgb(0 0 0 / .14); }
+.honey-loader { --bee-wing-play:running; }
 .toast-card--success { border-color:rgb(255 255 255 / .28); box-shadow:0 12px 32px rgb(25 92 64 / .26); }
 
 /* Service row subtle pastel harmony */
@@ -667,7 +668,7 @@ html[data-tab-hidden="true"] *,
 .bee-vignette--search .bee-vignette__halo { background:radial-gradient(circle, var(--honey-soft) 0%, var(--pastel-lavender) 64%, transparent 100%); }
 .bee-vignette--order .bee-vignette__halo { background:radial-gradient(circle, var(--honey-soft) 0%, var(--pastel-mint) 64%, transparent 100%); }
 .bee-vignette__scene { position:relative; z-index:1; overflow:visible; }
-.bee-vignette__bee { animation:mk-float-slow 5.5s ease-in-out infinite; }
+.bee-vignette__bee { --bee-wing-play:running; animation:mk-float-slow 5.5s ease-in-out infinite; }
 .bee-vignette__flower { transform-origin:87px 55px; animation:mk-float-spin 9s ease-in-out infinite; }
 .bee-vignette__sparkle { transform-origin:29px 17px; animation:mk-twinkle 4.2s ease-in-out infinite; }
 
@@ -703,8 +704,11 @@ html[data-tab-hidden="true"] *,
   [data-reveal] { opacity:1!important; transform:none!important; }
 }
 
+@media(max-width:1279px) {
+  .hero-bee--one { inset-inline-start:56%; }
+}
 @media(max-width:1023px) {
-  .hero-bee--one { inset-inline-start:52%; }
+  .hero-bee--one { inset-inline-start:58%; }
   .audience-duo { grid-template-columns:1fr; gap:var(--shop-space-4); }
 }
 @media(max-width:767px) {
