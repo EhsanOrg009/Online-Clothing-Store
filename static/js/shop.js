@@ -146,14 +146,74 @@
       quantity.value = String(Math.max(1, Math.min(maximum, (Number(quantity.value) || 1) + Number(button.dataset.productQty))));
       quantity.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    form.addEventListener('submit', event => { if (!select.value) { event.preventDefault(); feedback.textContent = 'رنگ و سایز را انتخاب کنید.'; } });
+    form.addEventListener('submit', event => {
+      if (!select.value) { event.preventDefault(); feedback.textContent = 'رنگ و سایز را انتخاب کنید.'; return; }
+      const addBtn = form.querySelector('[data-add-cart-btn]');
+      if (addBtn) addBtn.classList.add('is-celebrating');
+    });
   }
+  const bounceCartBadges = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll('[data-cart-count]').forEach(node => {
+      node.classList.remove('is-bouncing');
+      void node.offsetWidth;
+      node.classList.add('is-bouncing');
+    });
+  };
+  if (document.querySelector('.toast-card--success')) bounceCartBadges();
+
+  // Pause decorative CSS animations when tab is hidden or element leaves the viewport.
+  const syncTabVisibility = () => {
+    document.documentElement.toggleAttribute('data-tab-hidden', document.hidden);
+  };
+  document.addEventListener('visibilitychange', syncTabVisibility, { passive: true });
+  syncTabVisibility();
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let motionObserver = null;
+  let revealObserver = null;
+  if ('IntersectionObserver' in window) {
+    motionObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        entry.target.dataset.motionPaused = String(!entry.isIntersecting);
+      });
+    }, { rootMargin: '80px' });
+    document.querySelectorAll('[data-motion-watch]').forEach(node => motionObserver.observe(node));
+
+    if (!reducedMotion.matches) {
+      const viewportLimit = window.innerHeight * 0.96;
+      document.querySelectorAll('[data-reveal]').forEach(node => {
+        if (node.getBoundingClientRect().top < viewportLimit) node.classList.add('is-revealed');
+      });
+      document.documentElement.classList.add('js-motion');
+      revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-revealed');
+          revealObserver.unobserve(entry.target);
+        });
+      }, { rootMargin: '0px 0px -32px 0px', threshold: 0.06 });
+      document.querySelectorAll('[data-reveal]:not(.is-revealed)').forEach(node => revealObserver.observe(node));
+    }
+  }
+  reducedMotion.addEventListener?.('change', event => {
+    if (event.matches) {
+      document.documentElement.classList.remove('js-motion');
+      document.querySelectorAll('[data-reveal]').forEach(node => node.classList.add('is-revealed'));
+    }
+  });
+
   document.addEventListener('htmx:afterSwap', event => {
+    if (motionObserver) event.detail.target.querySelectorAll?.('[data-motion-watch]').forEach(node => motionObserver.observe(node));
+    if (revealObserver) event.detail.target.querySelectorAll?.('[data-reveal]:not(.is-revealed)').forEach(node => revealObserver.observe(node));
     if (event.detail.target.id !== 'cart-content') return;
     const networkError = document.querySelector('[data-cart-network-error]');
     if (networkError) networkError.hidden = true;
     const count = event.detail.target.querySelector('[data-cart-total-count]');
-    if (count) document.querySelectorAll('[data-cart-count]').forEach(node => { node.textContent = count.dataset.cartTotalCount; });
+    if (count) {
+      document.querySelectorAll('[data-cart-count]').forEach(node => { node.textContent = count.dataset.cartTotalCount; });
+      bounceCartBadges();
+    }
     const focus = event.detail.target.querySelector('[data-cart-feedback]');
     if (focus) focus.focus({ preventScroll: true });
   });
