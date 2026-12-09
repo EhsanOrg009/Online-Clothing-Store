@@ -1,21 +1,27 @@
 {% load static shop_extras %}
-<div class="footer-wrap">
+<div class="footer-wrap relative z-[1]">
   <div class="footer-drip" aria-hidden="true">
-    <svg viewBox="0 0 1440 44" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M0 24C120 4 240 4 360 20C480 36 600 36 720 18C840 0 960 4 1080 22C1200 38 1320 34 1440 16V44H0V24Z" fill="currentColor"/>
+    <svg viewBox="0 0 1440 56" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 30C96 10 192 8 288 24C384 40 468 46 564 26C660 6 756 4 852 22C948 40 1044 46 1140 26C1236 8 1340 10 1440 24V56H0V30Z" fill="#F5A623" fill-opacity=".28"/>
+      <path d="M0 36C120 14 240 12 360 28C480 44 600 44 720 24C840 6 960 10 1080 28C1200 46 1320 42 1440 22V56H0V36Z" fill="currentColor"/>
     </svg>
   </div>
   <footer class="site-footer">
     <div class="container-page footer-intro">
       <a class="wordmark" href="{% url 'store:home' %}">
         <span class="brand-symbol">{% include 'partials/icon.html' with kind='brand' size='24' %}</span>
-        <span>{{ STORE_NAME }}<small>کندوی استایل و پوشاک</small></span>
+        <span>{{ STORE_NAME }}<small>کندوی پوشاک زنانه و کودک</small></span>
       </a>
+      <div class="footer-meadow-note" aria-hidden="true">
+        <span class="footer-floral-dot is-blush"><svg width="16" height="16"><use href="#mk-flower"/></svg></span>
+        <span class="footer-floral-dot is-bee"><svg width="26" height="21"><use href="#mk-bee"/></svg></span>
+        <span class="footer-floral-dot is-mint"><svg width="15" height="15"><use href="#mk-sparkle"/></svg></span>
+      </div>
       <a class="btn-outline footer-top-btn" href="#main">{% include 'partials/icon.html' with kind='arrow-up' size='18' %} بازگشت به بالای صفحه</a>
     </div>
     <div class="container-page footer-columns">
       <div>
-        <h2>انتخاب لباس، به سبک شما</h2>
+        <h2>استایل لطیف زنانه و دنیای شاد کودکانه</h2>
         <p class="max-w-sm leading-7">رنگ، سایز، قیمت و موجودی را کنار هم بررسی کنید. پس از خرید، سفارش و اطلاعات تحویل در حساب شما در دسترس است.</p>
         <p class="mt-4">{{ STORE_ADDRESS }}</p>
         <a class="footer-contact" href="tel:{{ STORE_PHONE }}">{% include 'partials/icon.html' with kind='phone' %}<bdi dir="ltr">{{ STORE_PHONE }}</bdi></a>

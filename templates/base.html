@@ -20,12 +20,14 @@
   {% block extra_head %}{% endblock %}
 </head>
 
-<body class="flex min-h-full flex-col bg-cream text-ink antialiased">
+<body class="flex min-h-full flex-col bg-cream text-ink antialiased" data-bee-scene="{% block bee_scene %}calm{% endblock %}">
 
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60]
                          focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-sm focus:text-paper">
     رفتن به محتوای اصلی
   </a>
+
+  {% include "partials/bee_world.html" %}
 
   {% include "partials/header.html" %}
 
@@ -33,9 +35,9 @@
     <div class="pointer-events-none fixed inset-x-0 top-24 z-50 flex flex-col items-center gap-2 px-4"
          id="toast-stack" role="status" aria-live="polite">
       {% for message in messages %}
-        <div class="pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-card border px-4 py-3.5 text-sm shadow-pop
+        <div class="toast-card pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-card border px-4 py-3.5 text-sm shadow-pop
                     {% if message.tags == 'error' %}border-sale/25 bg-sale text-white
-                    {% elif message.tags == 'success' %}border-success/25 bg-success text-white
+                    {% elif message.tags == 'success' %}toast-card--success border-success/25 bg-success text-white
                     {% elif message.tags == 'warning' %}border-warning/25 bg-warning text-white
                     {% else %}border-line bg-ink text-paper{% endif %}"
              x-data="{ open: true }"
@@ -46,11 +48,11 @@
              x-transition:enter-end="opacity-100 translate-y-0"
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-end="opacity-0 -translate-y-2">
-          <span class="mt-0.5 shrink-0" aria-hidden="true">
+          <span class="shrink-0" aria-hidden="true">
             {% if message.tags == 'error' %}
               {% include 'partials/icon.html' with kind='close' size='18' %}
             {% elif message.tags == 'success' %}
-              {% include 'partials/icon.html' with kind='check' size='18' %}
+              <span class="toast-bee-badge"><svg width="26" height="21"><use href="#mk-bee"/></svg></span>
             {% elif message.tags == 'warning' %}
               {% include 'partials/icon.html' with kind='warning' size='18' %}
             {% else %}
@@ -66,7 +68,7 @@
     </div>
   {% endif %}
 
-  <main id="main" class="flex-1">
+  <main id="main" class="relative z-[1] flex-1">
     {% block content %}{% endblock %}
   </main>
 

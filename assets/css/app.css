@@ -12,6 +12,10 @@
   --color-success: var(--shop-success); --color-success-soft: var(--shop-success-soft);
   --color-warning: var(--shop-warning-text); --color-warning-soft: var(--shop-warning-soft);
   --color-info: var(--shop-info); --color-info-soft: var(--shop-info-soft);
+  --color-blush: var(--pastel-blush-ink); --color-blush-soft: var(--pastel-blush);
+  --color-peach: var(--pastel-peach-ink); --color-peach-soft: var(--pastel-peach);
+  --color-lavender: var(--pastel-lavender-ink); --color-lavender-soft: var(--pastel-lavender);
+  --color-mint: var(--pastel-mint-ink); --color-mint-soft: var(--pastel-mint);
   --radius-card: var(--shop-radius); --radius-lg: var(--shop-radius-control); --radius-xl: var(--shop-radius-feature);
   --text-xs: var(--shop-text-xs); --text-sm: var(--shop-text-sm); --text-base: var(--shop-text-base);
   --text-lg: var(--shop-text-lg); --text-xl: var(--shop-text-xl); --text-2xl: var(--shop-text-xl);
@@ -40,7 +44,7 @@
 @utility card-hover { @apply transition-all hover:border-gold; }
 @utility field-input { @apply min-h-11 w-full rounded-lg border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-muted focus:border-accent; }
 @utility field-search { @apply field-input ps-4 pe-12; }
-@utility glass { @apply border border-line bg-white; }
+@utility glass { border: 1px solid var(--honey-glass-border); background: var(--honey-glass-strong); backdrop-filter: blur(12px) saturate(125%); }
 @utility eyebrow { @apply inline-flex items-center gap-2 text-xs font-semibold text-accent; }
 @utility eyebrow-sale { @apply text-xs font-semibold text-sale; }
 @utility chip { @apply inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-soft transition-colors hover:bg-accent-soft hover:text-ink; }
@@ -71,6 +75,10 @@
   .badge-warning { @apply badge bg-warning-soft; color: var(--shop-warning-text); }
   .badge-info { @apply badge bg-info-soft text-info; }
   .badge-accent,.badge-gold { @apply badge bg-accent-soft; color: var(--honey-deep); border: 1px solid rgb(245 166 35 / .35); }
+  .badge-blush { @apply badge; background: var(--pastel-blush); color: var(--pastel-blush-ink); border: 1px solid var(--pastel-blush-border); }
+  .badge-peach { @apply badge; background: var(--pastel-peach); color: var(--pastel-peach-ink); border: 1px solid var(--pastel-peach-border); }
+  .badge-lavender { @apply badge; background: var(--pastel-lavender); color: var(--pastel-lavender-ink); border: 1px solid var(--pastel-lavender-border); }
+  .badge-mint { @apply badge; background: var(--pastel-mint); color: var(--pastel-mint-ink); border: 1px solid var(--pastel-mint-border); }
   .field { @apply flex flex-col gap-2; }
   .field-label { @apply text-sm font-semibold text-ink; }
   .field-hint { @apply text-xs text-muted; }
@@ -142,8 +150,10 @@
 .header-row { display:flex; align-items:center; gap:var(--shop-space-8); padding-block:var(--shop-space-4); }
 .wordmark { display:flex; align-items:center; gap:var(--shop-space-3); font-size:var(--shop-text-xl); font-weight:800; color:var(--honey-espresso); letter-spacing:-.02em; transition:opacity var(--shop-fast) var(--shop-ease); }
 .wordmark:hover { opacity:.92; }
-.brand-symbol { display:grid; place-items:center; width:44px; height:44px; border-radius:13px; background:var(--shop-honey-gradient); color:var(--honey-espresso); border:1.5px solid rgb(59 42 26 / .15); box-shadow:0 4px 12px rgb(245 166 35 / .28); flex:none; transition:transform var(--shop-motion) var(--shop-ease), box-shadow var(--shop-motion) var(--shop-ease); }
-.wordmark:hover .brand-symbol { transform:translateY(-1px) scale(1.03); box-shadow:0 6px 16px rgb(245 166 35 / .36); }
+  .brand-symbol { position:relative; display:grid; place-items:center; width:44px; height:44px; border-radius:14px; background:var(--shop-honey-gradient); color:var(--honey-espresso); border:1.5px solid rgb(59 42 26 / .15); box-shadow:0 4px 12px rgb(245 166 35 / .28); flex:none; transition:transform var(--shop-motion) var(--shop-ease), box-shadow var(--shop-motion) var(--shop-ease); }
+  .wordmark:hover .brand-symbol { transform:translateY(-1px) scale(1.04); box-shadow:0 6px 16px rgb(245 166 35 / .36); }
+  .brand-mini-bee { position:absolute; top:-7px; inset-inline-start:-7px; pointer-events:none; --bee-wing-play:paused; transform:rotate(-8deg); transition:transform var(--shop-motion) var(--shop-spring); }
+  .wordmark:hover .brand-mini-bee,.wordmark:focus-visible .brand-mini-bee { --bee-wing-play:running; transform:translate3d(-1px,-3px,0) rotate(6deg) scale(1.08); }
 .brand-symbol svg { width:24px; height:24px; stroke-width:1.9; }
 .wordmark small { display:block; font-size:var(--shop-text-xs); font-weight:500; color:var(--shop-secondary-text); letter-spacing:0; }
 .header-search { position:relative; flex:1; min-width:0; max-width:640px; }
@@ -192,11 +202,11 @@
 .collection-hero { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); grid-template-rows:1fr auto; position:relative; isolation:isolate; margin-top:var(--shop-space-6); min-height:560px; border-radius:var(--shop-radius-feature); overflow:hidden; background:var(--honey-soft); background-image:var(--honeycomb-pattern-light); background-size:56px 98px; border:1px solid var(--honey-line); box-shadow:var(--shop-shadow); }
 .collection-photo { grid-column:1/-1; grid-row:1/-1; background:var(--honey-soft); }
 .collection-photo img { width:100%; height:100%; max-height:680px; object-fit:cover; object-position:30% 40%; }
-.collection-copy { grid-column:1/6; grid-row:1; z-index:1; align-self:center; margin:var(--shop-space-8); padding:var(--shop-space-10); background:rgb(255 253 248 / .96); border:1px solid rgb(245 166 35 / .32); border-radius:var(--shop-radius-feature); box-shadow:var(--shop-shadow-raised); backdrop-filter:blur(6px); }
+.collection-copy { grid-column:1/6; grid-row:1; z-index:2; align-self:center; position:relative; margin:var(--shop-space-8); padding:var(--shop-space-10); background:var(--honey-glass-strong); background-image:radial-gradient(circle at 12% 10%, rgb(252 232 238 / .58), transparent 46%), radial-gradient(circle at 92% 90%, rgb(255 243 214 / .75), transparent 52%); border:1px solid var(--honey-glass-border); border-radius:var(--shop-radius-feature); box-shadow:var(--shop-shadow-raised); backdrop-filter:blur(14px) saturate(130%); }
 .collection-copy h1 { font-size:var(--shop-text-4xl); line-height:1.42; font-weight:800; letter-spacing:-.03em; margin-bottom:var(--shop-space-4); color:var(--honey-espresso); }
 .collection-copy p { color:var(--shop-ink-soft); margin-bottom:var(--shop-space-8); font-size:var(--shop-text-sm); max-width:38ch; }
 .collection-copy .hero-actions { display:flex; flex-wrap:wrap; gap:var(--shop-space-3); }
-.collection-caption { grid-column:8/-1; grid-row:2; z-index:1; margin:var(--shop-space-8); display:flex; align-items:center; justify-content:space-between; gap:var(--shop-space-4); background:rgb(255 253 248 / .96); border:1px solid rgb(245 166 35 / .35); border-radius:var(--shop-radius); padding:var(--shop-space-4) var(--shop-space-6); font-size:var(--shop-text-sm); box-shadow:var(--shop-shadow); transition:transform var(--shop-fast) var(--shop-ease), border-color var(--shop-fast) var(--shop-ease); }
+.collection-caption { grid-column:8/-1; grid-row:2; z-index:2; margin:var(--shop-space-8); display:flex; align-items:center; justify-content:space-between; gap:var(--shop-space-4); background:var(--honey-glass-strong); border:1px solid var(--honey-glass-border); border-radius:var(--shop-radius); padding:var(--shop-space-4) var(--shop-space-6); font-size:var(--shop-text-sm); box-shadow:var(--shop-shadow); backdrop-filter:blur(10px); transition:transform var(--shop-fast) var(--shop-ease), border-color var(--shop-fast) var(--shop-ease); }
 .collection-caption:hover { border-color:var(--honey-primary); transform:translateY(-2px); }
 .collection-caption small { display:block; font-size:var(--shop-text-xs); color:var(--honey-deep); font-weight:600; }
 .collection-caption a { display:flex; gap:var(--shop-space-4); align-items:center; width:100%; justify-content:space-between; color:var(--honey-espresso); font-weight:600; }
@@ -239,7 +249,7 @@
 .category-entry > svg { flex:none; color:var(--honey-deep); transition:transform var(--shop-fast) var(--shop-ease); }
 .category-entry:hover > svg { transform:translateX(-3px); }
 
-.page-heading { position:relative; overflow:hidden; padding:var(--shop-space-8); background:var(--shop-paper); background-image:var(--honeycomb-pattern-light); background-size:56px 98px; border:1px solid var(--shop-line); border-inline-start:4px solid var(--honey-primary); border-radius:var(--shop-radius-feature); box-shadow:var(--shop-shadow); }
+.page-heading { position:relative; overflow:hidden; padding:var(--shop-space-8); background-color:var(--shop-paper); background-image:var(--honeycomb-pattern-soft), radial-gradient(circle at 8% 15%, rgb(252 232 238 / .55), transparent 44%), radial-gradient(circle at 92% 85%, rgb(255 243 214 / .7), transparent 48%); background-size:64px 110px, 100% 100%, 100% 100%; border:1px solid var(--shop-line); border-inline-start:4px solid var(--honey-primary); border-radius:var(--shop-radius-feature); box-shadow:var(--shop-shadow); }
 .catalog-layout { display:grid; grid-template-columns:264px minmax(0,1fr); gap:var(--shop-space-8); margin-top:var(--shop-space-8); }
 .catalog-filters { background:var(--shop-paper); border:1px solid var(--shop-line); border-radius:var(--shop-radius); padding:var(--shop-space-6); align-self:start; box-shadow:var(--shop-shadow); }
 .catalog-filters > summary { display:flex; gap:var(--shop-space-2); align-items:center; font-weight:700; min-height:44px; color:var(--honey-espresso); }
@@ -488,3 +498,229 @@
 @media(max-width:639px) { .product-rail,.sale-showcase .product-rail { grid-auto-columns:70%; } .sale-showcase .product-rail:has(> :only-child) { grid-auto-columns:100%; } .sale-showcase .product-rail:has(> :only-child) .product-card { display:grid; grid-template-columns:1fr 1fr; } .sale-showcase .product-rail:has(> :only-child) .product-card__body { display:flex; flex-direction:column; justify-content:center; } }
 .category-entry > .media-fallback { flex:none; width:80px; height:96px; background:var(--honey-soft); border-radius:var(--shop-radius-control); padding:var(--shop-space-2); }
 @media(max-width:767px) { .category-entry > .media-fallback { width:64px; height:80px; } }
+
+/* ==========================================================================
+   Mini Kandoo Fantasy Bee-World Evolution (GPU transform & opacity only)
+   ========================================================================== */
+.bee-svg-defs { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none; }
+.bee-flip { transform:scaleX(-1); }
+
+/* Ambient decorative stage (lives outside <main>, immune to HTMX swaps) */
+.bee-ambient-stage { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+body[data-bee-scene="minimal"] .bee-ambient-stage { display:none!important; }
+body:not([data-bee-scene="whimsical"]) .bee-whimsical-only { display:none!important; }
+body[data-bee-scene="calm"] .bee-ambient-bee { opacity:.48; }
+body[data-bee-scene="calm"] .bee-drift { opacity:.28; }
+
+.bee-meadow-wash { position:absolute; inset:0; pointer-events:none; }
+.bee-meadow-wash--top { background:radial-gradient(circle 420px at 88% 12%, rgb(252 232 238 / .38), transparent 70%); }
+.bee-meadow-wash--mid { background:radial-gradient(circle 460px at 10% 48%, rgb(241 235 255 / .32), transparent 72%); }
+.bee-meadow-wash--bottom { background:radial-gradient(circle 430px at 84% 86%, rgb(231 246 238 / .34), transparent 72%); }
+
+.bee-ambient-item { position:absolute; pointer-events:none; }
+.bee-ambient-bee { will-change:transform; filter:drop-shadow(0 6px 12px rgb(59 42 26 / .1)); }
+.bee-ambient-bee--one { top:164px; inset-inline-end:30px; opacity:.82; animation:mk-flight-arc-a 16s ease-in-out infinite; }
+.bee-ambient-bee--two { bottom:15%; inset-inline-start:34px; opacity:.76; animation:mk-flight-arc-b 19s ease-in-out infinite; }
+
+.bee-drift--hex-a { top:35%; inset-inline-end:28px; color:var(--honey-primary); opacity:.34; animation:mk-float-slow 14s ease-in-out infinite; }
+.bee-drift--flower-a { top:63%; inset-inline-end:34px; color:var(--pastel-blush-accent); opacity:.48; animation:mk-float-spin 17s ease-in-out infinite; }
+.bee-drift--drop { top:26%; inset-inline-start:34px; opacity:.46; animation:mk-float-slow 13s ease-in-out infinite reverse; }
+.bee-drift--petal { top:73%; inset-inline-start:30px; color:var(--pastel-lavender-accent); opacity:.42; animation:mk-float-spin 18s ease-in-out infinite reverse; }
+.bee-drift--sparkle { top:45%; inset-inline-start:38px; color:var(--pastel-mint-accent); opacity:.58; animation:mk-twinkle 5.4s ease-in-out infinite; }
+
+/* Wing flutter inside SVG <symbol> (controlled via inheritable --bee-wing-play) */
+.mk-bee-wing-front { transform-origin:32px 23px; animation:mk-wing-front .42s ease-in-out infinite alternate; animation-play-state:var(--bee-wing-play, running); }
+.mk-bee-wing-back { transform-origin:35px 23px; animation:mk-wing-back .42s ease-in-out infinite alternate; animation-play-state:var(--bee-wing-play, running); }
+
+@keyframes mk-wing-front { from { transform:rotate(-6deg) scaleY(1); } to { transform:rotate(10deg) scaleY(.86); } }
+@keyframes mk-wing-back { from { transform:rotate(6deg) scaleY(.9); } to { transform:rotate(-8deg) scaleY(1.03); } }
+
+/* Soft curved flight paths (transform & opacity only, bounded within ±18px X so viewport never overflows) */
+@keyframes mk-flight-arc-a {
+  0%, 100% { transform:translate3d(0,0,0) rotate(-3deg); }
+  25% { transform:translate3d(-14px,-18px,0) rotate(4deg); }
+  50% { transform:translate3d(-6px,-32px,0) rotate(-2deg); }
+  75% { transform:translate3d(12px,-14px,0) rotate(-6deg); }
+}
+@keyframes mk-flight-arc-b {
+  0%, 100% { transform:translate3d(0,0,0) rotate(3deg); }
+  25% { transform:translate3d(15px,-20px,0) rotate(-4deg); }
+  55% { transform:translate3d(6px,-34px,0) rotate(5deg); }
+  80% { transform:translate3d(-12px,-12px,0) rotate(-2deg); }
+}
+@keyframes mk-hero-glide-a {
+  0%, 100% { transform:translate3d(0,0,0) rotate(-4deg); }
+  25% { transform:translate3d(-18px,-14px,0) rotate(3deg); }
+  50% { transform:translate3d(-30px,4px,0) rotate(6deg); }
+  75% { transform:translate3d(-12px,14px,0) rotate(-2deg); }
+}
+@keyframes mk-hero-glide-b {
+  0%, 100% { transform:translate3d(0,0,0) rotate(4deg); }
+  30% { transform:translate3d(18px,-16px,0) rotate(-3deg); }
+  60% { transform:translate3d(8px,-26px,0) rotate(5deg); }
+  85% { transform:translate3d(-10px,-10px,0) rotate(1deg); }
+}
+@keyframes mk-float-slow {
+  0%, 100% { transform:translate3d(0,0,0) rotate(0deg); }
+  50% { transform:translate3d(-6px,-14px,0) rotate(6deg); }
+}
+@keyframes mk-float-spin {
+  0%, 100% { transform:translate3d(0,0,0) rotate(0deg) scale(1); }
+  50% { transform:translate3d(6px,-12px,0) rotate(18deg) scale(1.05); }
+}
+@keyframes mk-twinkle {
+  0%, 100% { opacity:.32; transform:scale(.86) rotate(0deg); }
+  50% { opacity:.88; transform:scale(1.12) rotate(15deg); }
+}
+
+/* Pause animations when tab is hidden or element is off-screen */
+html[data-tab-hidden="true"] *,
+[data-motion-paused="true"],
+[data-motion-paused="true"] * {
+  animation-play-state:paused!important;
+  --bee-wing-play:paused;
+  will-change:auto;
+}
+
+/* Hero whimsical stage: flying bees & blossoms framing the copy card without covering photography */
+.hero-fantasy-layer { position:absolute; inset:0; z-index:2; pointer-events:none; overflow:hidden; }
+.hero-bee { position:absolute; will-change:transform; filter:drop-shadow(0 8px 16px rgb(59 42 26 / .16)); }
+.hero-bee--one { top:22px; inset-inline-start:38%; animation:mk-hero-glide-a 11s ease-in-out infinite; }
+.hero-bee--two { bottom:92px; inset-inline-end:36px; animation:mk-hero-glide-b 13.5s ease-in-out infinite; }
+.hero-float { position:absolute; pointer-events:none; }
+.hero-float--blush { top:30px; inset-inline-start:24px; color:var(--pastel-blush-accent); opacity:.86; animation:mk-float-spin 12s ease-in-out infinite; }
+.hero-float--lavender { bottom:28px; inset-inline-start:42%; color:var(--pastel-lavender-accent); opacity:.82; animation:mk-twinkle 4.8s ease-in-out infinite; }
+.hero-float--drop { top:54px; inset-inline-end:44px; opacity:.82; animation:mk-float-slow 10s ease-in-out infinite; }
+
+.hero-audience-pills { display:flex; flex-wrap:wrap; gap:var(--shop-space-2); margin-bottom:var(--shop-space-6); }
+
+/* Button & card playful bee micro-interactions */
+.btn-bee-perch { position:relative; overflow:visible; }
+.btn-bee-perch__bee { display:inline-flex; align-items:center; --bee-wing-play:paused; transform:translate3d(0,0,0) rotate(-4deg); transition:transform var(--shop-motion) var(--shop-spring); }
+.btn-bee-perch:hover:not(:disabled) .btn-bee-perch__bee,
+.btn-bee-perch:focus-visible:not(:disabled) .btn-bee-perch__bee { --bee-wing-play:running; transform:translate3d(-2px,-3px,0) rotate(8deg) scale(1.12); }
+.btn-bee-perch.is-celebrating .btn-bee-perch__bee { --bee-wing-play:running; animation:mk-bee-celebrate .55s var(--shop-spring); }
+
+@keyframes mk-bee-celebrate {
+  0% { transform:scale(1) rotate(0deg); }
+  35% { transform:translate3d(-4px,-9px,0) scale(1.28) rotate(12deg); }
+  70% { transform:translate3d(2px,-4px,0) scale(1.14) rotate(-8deg); }
+  100% { transform:scale(1) rotate(0deg); }
+}
+
+.product-card__bee { opacity:0; --bee-wing-play:paused; transform:translate3d(4px,3px,0) scale(.84) rotate(-8deg); transition:opacity var(--shop-motion) var(--shop-ease), transform var(--shop-motion) var(--shop-spring); pointer-events:none; flex:none; }
+.product-card:hover .product-card__bee,
+.product-card:focus-within .product-card__bee { opacity:.95; --bee-wing-play:running; transform:translate3d(0,0,0) scale(1) rotate(4deg); }
+
+.product-card__cat { display:inline-flex; align-items:center; padding:2px 9px; border-radius:999px; background:var(--honey-soft); color:var(--honey-deep); font-weight:600; }
+.product-card[data-audience="women"] .product-card__cat { background:var(--pastel-blush); color:var(--pastel-blush-ink); }
+.product-card[data-audience="kids"] .product-card__cat { background:var(--pastel-mint); color:var(--pastel-mint-ink); }
+.product-card[data-audience="women"]::after { background:linear-gradient(90deg, var(--pastel-blush-accent), var(--honey-primary)); }
+.product-card[data-audience="kids"]::after { background:linear-gradient(90deg, var(--pastel-mint-accent), var(--pastel-lavender-accent), var(--honey-primary)); }
+
+/* Cart badge bounce & toast bee badge */
+.cart-count { transition:transform var(--shop-motion) var(--shop-spring); }
+.cart-count.is-bouncing { animation:mk-cart-pop .48s var(--shop-spring); }
+@keyframes mk-cart-pop { 0% { transform:scale(1); } 45% { transform:scale(1.32); } 100% { transform:scale(1); } }
+.header-cart-btn:hover .cart-count { transform:scale(1.08); }
+.toast-bee-badge { display:grid; place-items:center; width:34px; height:34px; border-radius:11px; background:rgb(255 253 247 / .95); box-shadow:0 3px 10px rgb(0 0 0 / .14); }
+.toast-card--success { border-color:rgb(255 255 255 / .28); box-shadow:0 12px 32px rgb(25 92 64 / .26); }
+
+/* Service row subtle pastel harmony */
+.service-row p { transition:transform var(--shop-fast) var(--shop-ease), border-color var(--shop-fast) var(--shop-ease); }
+.service-row p:hover { transform:translateY(-2px); border-color:var(--honey-line-strong); }
+.service-row p:nth-child(2) .service-badge { background:var(--pastel-blush); border-color:var(--pastel-blush-border); color:var(--pastel-blush-ink); }
+.service-row p:nth-child(2) svg { color:var(--pastel-blush-ink); }
+.service-row p:nth-child(3) .service-badge { background:var(--pastel-mint); border-color:var(--pastel-mint-border); color:var(--pastel-mint-ink); }
+.service-row p:nth-child(3) svg { color:var(--pastel-mint-ink); }
+
+/* Dual-Audience Boutique Worlds ("استایل زنانه" & "دنیای کودکانه") */
+.audience-duo { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--shop-space-6); margin-top:var(--shop-space-6); }
+.audience-card { position:relative; overflow:hidden; display:flex; align-items:center; justify-content:space-between; gap:var(--shop-space-4); padding:var(--shop-space-6) var(--shop-space-8); border-radius:var(--shop-radius-feature); border:1px solid var(--shop-line); box-shadow:var(--shop-shadow); transition:transform var(--shop-motion) var(--shop-ease), box-shadow var(--shop-motion) var(--shop-ease), border-color var(--shop-motion) var(--shop-ease); }
+.audience-card:hover { transform:translateY(-3px); box-shadow:var(--shop-shadow-raised); }
+.audience-card--women { background:var(--shop-women-sheen); border-color:var(--pastel-blush-border); }
+.audience-card--women:hover { border-color:var(--pastel-blush-accent); }
+.audience-card--kids { background:var(--shop-kids-sheen); border-color:var(--pastel-lavender-border); }
+.audience-card--kids:hover { border-color:var(--pastel-mint-accent); }
+.audience-card__copy { position:relative; z-index:1; max-width:34ch; }
+.audience-card__copy h3 { font-size:var(--shop-text-xl); font-weight:800; margin-block:var(--shop-space-2); color:var(--honey-espresso); }
+.audience-card__copy p { font-size:var(--shop-text-sm); color:var(--shop-ink-soft); margin-bottom:var(--shop-space-4); }
+.audience-card__art { position:relative; flex:none; display:grid; place-items:center; width:84px; height:84px; border-radius:22px; background:rgb(255 255 255 / .76); border:1px solid rgb(255 255 255 / .9); box-shadow:0 6px 18px rgb(59 42 26 / .07); backdrop-filter:blur(8px); --bee-wing-play:paused; transition:transform var(--shop-motion) var(--shop-spring); }
+.audience-card:hover .audience-card__art { --bee-wing-play:running; transform:scale(1.06) rotate(4deg); }
+
+/* Audience-aware category cards & pastel cycling */
+.category-entry { position:relative; overflow:hidden; }
+.category-entry:nth-child(3n+2) .category-placeholder { background-color:var(--pastel-blush); border-color:var(--pastel-blush-border); color:var(--pastel-blush-ink); }
+.category-entry:nth-child(3n+3) .category-placeholder { background-color:var(--pastel-mint); border-color:var(--pastel-mint-border); color:var(--pastel-mint-ink); }
+.category-entry[data-audience="women"] { background-image:linear-gradient(135deg, #FFFFFF 55%, var(--pastel-blush-soft) 100%); border-color:var(--pastel-blush-border); }
+.category-entry[data-audience="kids"] { background-image:linear-gradient(135deg, #FFFFFF 50%, var(--pastel-peach-soft) 78%, var(--pastel-lavender-soft) 100%); border-color:var(--pastel-lavender-border); }
+
+/* Section dividers: floral-hexagon filigree & organic honey-drip wave */
+.honey-divider { gap:var(--shop-space-3); }
+.honey-divider__cluster { display:inline-flex; align-items:center; gap:var(--shop-space-2); padding:5px 14px; border-radius:999px; background:var(--shop-paper); border:1px solid var(--honey-line); box-shadow:var(--shop-shadow); }
+.honey-wave-divider { margin-top:var(--shop-space-12); line-height:0; color:var(--honey-line-strong); overflow:hidden; }
+.honey-wave-divider svg { display:block; width:100%; height:26px; }
+
+/* Illustrated friendly bee vignette (empty cart, search empty, empty lists, 404/error states) */
+.bee-vignette { position:relative; display:inline-grid; place-items:center; width:124px; height:92px; margin-bottom:var(--shop-space-2); }
+.bee-vignette__halo { position:absolute; inset:6px 12px; border-radius:999px; background:radial-gradient(circle, var(--honey-soft) 0%, var(--pastel-blush) 62%, transparent 100%); opacity:.85; }
+.bee-vignette--search .bee-vignette__halo { background:radial-gradient(circle, var(--honey-soft) 0%, var(--pastel-lavender) 64%, transparent 100%); }
+.bee-vignette--order .bee-vignette__halo { background:radial-gradient(circle, var(--honey-soft) 0%, var(--pastel-mint) 64%, transparent 100%); }
+.bee-vignette__scene { position:relative; z-index:1; overflow:visible; }
+.bee-vignette__bee { animation:mk-float-slow 5.5s ease-in-out infinite; }
+.bee-vignette__flower { transform-origin:87px 55px; animation:mk-float-spin 9s ease-in-out infinite; }
+.bee-vignette__sparkle { transform-origin:29px 17px; animation:mk-twinkle 4.2s ease-in-out infinite; }
+
+/* Footer meadow accents */
+.footer-drip svg { height:52px; }
+.footer-meadow-note { display:inline-flex; align-items:center; gap:var(--shop-space-3); padding:6px 14px; border-radius:999px; background:rgb(255 251 242 / .07); border:1px solid rgb(247 193 72 / .2); }
+.footer-floral-dot { display:inline-flex; align-items:center; }
+.footer-floral-dot.is-blush { color:var(--pastel-blush-accent); }
+.footer-floral-dot.is-mint { color:var(--pastel-mint-accent); }
+.footer-floral-dot.is-bee { --bee-wing-play:paused; }
+.footer-meadow-note:hover .footer-floral-dot.is-bee { --bee-wing-play:running; }
+
+/* Auth story twilight-hive illustration */
+.auth-story { overflow:hidden; background-image:var(--honeycomb-pattern-dark), radial-gradient(circle at 85% 18%, rgb(232 140 169 / .22), transparent 48%), radial-gradient(circle at 15% 88%, rgb(245 166 35 / .24), transparent 52%); background-size:56px 98px, 100% 100%, 100% 100%; }
+.auth-hive-scene { display:flex; align-items:center; gap:var(--shop-space-3); padding:var(--shop-space-3) var(--shop-space-4); border-radius:var(--shop-radius); background:rgb(255 251 242 / .08); border:1px solid rgb(247 193 72 / .24); width:fit-content; }
+
+/* Page heading subtle corner watermark */
+.page-heading[data-audience="women"] { background-image:var(--honeycomb-pattern-soft), var(--shop-women-sheen); border-inline-start-color:var(--pastel-blush-accent); }
+.page-heading[data-audience="kids"] { background-image:var(--honeycomb-pattern-soft), var(--shop-kids-sheen); border-inline-start-color:var(--pastel-mint-accent); }
+.page-heading__decor { position:absolute; inset-inline-end:20px; top:16px; display:flex; align-items:center; gap:var(--shop-space-2); pointer-events:none; opacity:.72; }
+
+/* Progressive scroll-reveal (never hides content without JS or under reduced-motion) */
+@media (prefers-reduced-motion: no-preference) {
+  html.js-motion [data-reveal] { opacity:0; transform:translate3d(0,14px,0); transition:opacity .48s var(--shop-ease), transform .48s var(--shop-ease); }
+  html.js-motion [data-reveal].is-revealed { opacity:1; transform:translate3d(0,0,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bee-ambient-bee,.bee-drift,.hero-bee,.hero-float,.bee-vignette__bee,.bee-vignette__flower,.bee-vignette__sparkle,.mk-bee-wing-front,.mk-bee-wing-back {
+    animation:none!important;
+    --bee-wing-play:paused;
+    will-change:auto;
+  }
+  [data-reveal] { opacity:1!important; transform:none!important; }
+}
+
+@media(max-width:1023px) {
+  .hero-bee--one { inset-inline-start:52%; }
+  .audience-duo { grid-template-columns:1fr; gap:var(--shop-space-4); }
+}
+@media(max-width:767px) {
+  .bee-desktop-only,
+  body[data-bee-scene="calm"] .bee-ambient-bee,
+  body[data-bee-scene="calm"] .bee-drift--flower-a,
+  .hero-bee--two,
+  .hero-float--blush,
+  .hero-float--drop,
+  .footer-meadow-note,
+  .page-heading__decor { display:none!important; }
+  .bee-ambient-bee--one { top:188px; inset-inline-end:14px; opacity:.62; }
+  .hero-bee--one { top:14px; inset-inline-start:16px; }
+  .hero-float--lavender { top:18px; bottom:auto; inset-inline-end:18px; inset-inline-start:auto; }
+  .audience-card { padding:var(--shop-space-4) var(--shop-space-6); }
+  .audience-card__art { width:64px; height:64px; border-radius:16px; }
+  .audience-card__copy h3 { font-size:var(--shop-text-lg); }
+  .footer-drip svg { height:34px; }
+}

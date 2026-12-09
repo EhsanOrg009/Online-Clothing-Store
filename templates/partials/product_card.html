@@ -1,6 +1,6 @@
 {% load shop_extras %}
-{% with price=product.price_info image=product.primary_image %}
-<article class="product-card">
+{% with price=product.price_info image=product.primary_image cat=product.category.name|default:'' %}
+<article class="product-card" data-reveal{% if 'بچ' in cat or 'کودک' in cat or 'نوزاد' in cat or 'دختر' in cat or 'پسر' in cat %} data-audience="kids"{% elif 'زن' in cat or 'بانو' in cat or 'مانتو' in cat or 'شومیز' in cat or 'شال' in cat or 'روسری' in cat %} data-audience="women"{% endif %}>
   <a class="product-card__media" href="{% url 'store:product_detail' product.slug %}" aria-label="مشاهده {{ product.name }}">
     {% if image %}
       <img src="{{ image.image.url }}" alt="{{ image.alt|default:product.name }}" width="600" height="800" loading="lazy" decoding="async">
@@ -11,7 +11,10 @@
     {% if not product.is_in_stock %}<span class="badge-muted absolute bottom-3 start-3">ناموجود</span>{% endif %}
   </a>
   <div class="product-card__body">
-    <p class="text-xs text-muted">{{ product.category.name }}</p>
+    <div class="flex items-center justify-between gap-2">
+      <p class="product-card__cat text-xs text-muted">{{ product.category.name }}</p>
+      <span class="product-card__bee" aria-hidden="true"><svg width="20" height="16"><use href="#mk-bee"/></svg></span>
+    </div>
     <h3><a href="{% url 'store:product_detail' product.slug %}">{{ product.name }}</a></h3>
     <div class="product-card__price">
       {% if price.has_discount %}<del class="text-xs text-muted">{{ price.base_price|currency }}</del>{% endif %}

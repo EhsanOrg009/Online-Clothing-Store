@@ -8,8 +8,11 @@
   </div>
   <div class="container-page header-row">
     <a href="{% url 'store:home' %}" class="wordmark">
-      <span class="brand-symbol">{% include 'partials/icon.html' with kind='brand' size='24' %}</span>
-      <span>{{ STORE_NAME }}<small>کندوی استایل و پوشاک</small></span>
+      <span class="brand-symbol">
+        {% include 'partials/icon.html' with kind='brand' size='24' %}
+        <span class="brand-mini-bee" aria-hidden="true"><svg width="18" height="15"><use href="#mk-bee"/></svg></span>
+      </span>
+      <span>{{ STORE_NAME }}<small>کندوی پوشاک زنانه و کودک</small></span>
     </a>
     <form action="{% url 'store:search' %}" method="get" role="search" class="header-search">
       <label for="header-search" class="sr-only">جستجوی محصول</label>
@@ -21,7 +24,7 @@
       <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="btn-ghost">
         {% include 'partials/icon.html' %}<span>{% if user.is_authenticated %}حساب من{% else %}ورود{% endif %}</span>
       </a>
-      <a href="{% url 'cart:detail' %}" class="btn-outline" aria-label="سبد خرید">
+      <a href="{% url 'cart:detail' %}" class="btn-outline header-cart-btn" aria-label="سبد خرید">
         {% include 'partials/icon.html' with kind='bag' %}<span class="cart-count" data-cart-count>{{ cart_items_count }}</span>
       </a>
     </div>
