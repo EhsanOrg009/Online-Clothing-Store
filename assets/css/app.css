@@ -566,7 +566,7 @@ body[data-bee-scene]:not([data-bee-scene="minimal"])::before {
   min-block-size:clamp(5.25rem, 8.5vw, 7rem);
 }
 
-/* The fixed illustrations use the gutters outside the 1440px content container. */
+/* The fixed illustrations fit within the page margins and container padding. */
 .bee-ambient-stage {
   --motif-bee:clamp(5.25rem, 5vw, 6.25rem);
   --motif-flower:clamp(2.9rem, 3vw, 3.6rem);
@@ -576,23 +576,49 @@ body[data-bee-scene]:not([data-bee-scene="minimal"])::before {
   inset:0;
   z-index:0;
   pointer-events:none;
+  overflow:clip;
 }
-@media (min-width:1600px) and (min-height:38rem) {
+@media (min-width:768px) and (min-height:38rem) {
   .bee-ambient-stage { display:flex; justify-content:space-between; }
 }
 body[data-bee-scene="minimal"] .bee-ambient-stage,
 body:not([data-bee-scene="whimsical"]) .bee-whimsical-only { display:none; }
 .bee-ambient-gutter {
+  --ambient-gutter-top:14rem;
   display:flex;
+  position:relative;
   flex-direction:column;
   justify-content:space-evenly;
   align-items:center;
-  inline-size:calc((100% - var(--shop-container)) / 2 + var(--shop-space-8));
-  padding-block:14rem 1.25rem;
+  inline-size:calc(max(0px, (100% - var(--shop-container)) / 2) + var(--shop-space-8));
+  padding-block:var(--ambient-gutter-top) 1.25rem;
   opacity:.77;
 }
 .bee-ambient-gutter .honey-motif { max-inline-size:calc(100% - 1rem); }
 body[data-bee-scene="calm"] .bee-ambient-gutter { opacity:.65; }
+
+@media (width < 1600px) {
+  .bee-ambient-gutter { justify-content:flex-start; padding-block:39vh 0; }
+  .bee-ambient-gutter + .bee-ambient-gutter { padding-block-start:63vh; }
+  .bee-ambient-gutter > .honey-motif:not(.bee-ambient-bee) { display:none; }
+  /* The bee symbol has transparent space around the artwork. */
+  .bee-ambient-gutter .bee-ambient-bee {
+    max-inline-size:calc(120% * var(--motif-scale, 1));
+    --bee-glide-offset:1px;
+  }
+}
+@media (min-width:1600px) {
+  /* Keep the second bee out of the flow of the existing wide-screen accents. */
+  body:not([data-bee-scene="whimsical"]) .bee-ambient-bee.bee-flip {
+    position:absolute;
+    inset-block-start:var(--ambient-gutter-top);
+    inset-inline:0;
+    margin-inline:auto;
+  }
+}
+@media (width < 1024px) {
+  .bee-ambient-gutter { inline-size:var(--shop-space-6); }
+}
 
 /* Wing flutter is reserved for active controls and their feedback. */
 .mk-bee-wing-front { transform-origin:32px 23px; animation:mk-wing-front .65s ease-in-out infinite alternate; animation-play-state:var(--bee-wing-play, paused); }
@@ -608,8 +634,8 @@ body[data-bee-scene="calm"] .bee-ambient-gutter { opacity:.65; }
   .honey-motif--drip { animation:mk-drop-float 15s ease-in-out infinite; }
 }
 @keyframes mk-bee-glide {
-  35% { transform:translate3d(-4px,-5px,0) rotate(4deg); }
-  70% { transform:translate3d(4px,2px,0) rotate(-3deg); }
+  35% { transform:translate3d(calc(0px - var(--bee-glide-offset, 4px)),-5px,0) rotate(4deg); }
+  70% { transform:translate3d(var(--bee-glide-offset, 4px),2px,0) rotate(-3deg); }
 }
 @keyframes mk-flower-sway { 50% { transform:translateY(-4px) rotate(8deg); } }
 @keyframes mk-drop-float { 45% { transform:translateY(6px) scale(.97,1.04); } }
