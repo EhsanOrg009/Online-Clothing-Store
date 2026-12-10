@@ -3,14 +3,27 @@
 {% block bee_scene %}whimsical{% endblock %}
 {% block content %}
 <div class="container-page">
-  <div class="hero-fantasy-layer" aria-hidden="true" data-motion-watch>
-    <span class="hero-float hero-float--blush blossom--blush"><svg width="40" height="40"><use href="#mk-flower"/></svg></span>
-    <span class="hero-bee hero-bee--one"><svg width="76" height="62"><use href="#mk-bee"/></svg></span>
-    <span class="hero-float hero-float--drop"><svg width="25" height="30"><use href="#mk-drop"/></svg></span>
-    <span class="hero-float hero-float--lavender"><svg width="24" height="24"><use href="#mk-sparkle"/></svg></span>
-    <span class="hero-bee hero-bee--two"><svg width="62" height="50" class="bee-flip"><use href="#mk-bee"/></svg></span>
-    <span class="blossom--peach bee-desktop-only"><svg width="35" height="35"><use href="#mk-flower"/></svg></span>
-    <span class="bee-desktop-only"><svg width="20" height="24"><use href="#mk-drop"/></svg></span>
+  <div class="hero-fantasy-layer honey-decor-row" aria-hidden="true" data-motion-watch>
+    <div class="honey-decor-group">
+      <svg class="honey-motif honey-motif--flower blossom--blush honey-motif--lowered honey-motif--sway"><use href="#mk-flower"/></svg>
+      <svg class="honey-motif honey-motif--bee honey-motif--glide"><use href="#mk-bee"/></svg>
+      <svg class="honey-motif honey-motif--drop honey-motif--raised honey-motif--drip"><use href="#mk-drop"/></svg>
+      <svg class="honey-motif honey-motif--flower honey-motif--small blossom--peach honey-motif--lowered bee-desktop-only"><use href="#mk-flower"/></svg>
+    </div>
+    <div class="honey-decor-group bee-desktop-only">
+      <svg class="honey-motif honey-motif--drop honey-motif--slender honey-motif--raised"><use href="#mk-drop"/></svg>
+      <svg class="honey-motif honey-motif--flower honey-motif--small blossom--mint honey-motif--lowered"><use href="#mk-flower"/></svg>
+      <svg class="honey-motif honey-motif--bee honey-motif--small"><use href="#mk-bee"/></svg>
+      <svg class="honey-motif honey-motif--flower blossom--peach honey-motif--raised"><use href="#mk-flower"/></svg>
+      <svg class="honey-motif honey-motif--drop honey-motif--small honey-motif--lowered"><use href="#mk-drop"/></svg>
+    </div>
+    <div class="honey-decor-group">
+      <svg class="honey-motif honey-motif--drop honey-motif--slender honey-motif--raised bee-desktop-only"><use href="#mk-drop"/></svg>
+      <svg class="honey-motif honey-motif--flower blossom--lavender honey-motif--raised"><use href="#mk-flower"/></svg>
+      <svg class="honey-motif honey-motif--bee honey-motif--glide bee-flip"><use href="#mk-bee"/></svg>
+      <svg class="honey-motif honey-motif--drop honey-motif--small honey-motif--lowered"><use href="#mk-drop"/></svg>
+      <svg class="honey-motif honey-motif--flower honey-motif--small blossom--blush bee-desktop-only"><use href="#mk-flower"/></svg>
+    </div>
   </div>
   <section class="collection-hero" aria-labelledby="collection-title">
     {% if hero_image %}
@@ -55,11 +68,13 @@
         <a class="link-arrow" href="{% url 'store:product_list' %}">مرور پوشاک فروشگاه {% include 'partials/icon.html' with kind='arrow' size='16' %}</a>
       </div>
       <div class="audience-card__art" aria-hidden="true">
-        <svg width="90" height="90" viewBox="0 0 64 64" fill="none">
-          <g color="#E88CA9"><use href="#mk-flower" x="6" y="6" width="26" height="26"/></g>
-          <use href="#mk-drop" x="45" y="4" width="14" height="17"/>
-          <g color="#E5940F"><use href="#mk-hex" x="34" y="32" width="24" height="24"/></g>
-          <use href="#mk-bee" x="14" y="18" width="42" height="34"/>
+        <svg width="84" height="84" viewBox="0 0 84 84" fill="none">
+          <use class="blossom--blush" href="#mk-flower" x="3" y="5" width="35" height="35" transform="rotate(-12 20 22)"/>
+          <use class="blossom--peach" href="#mk-flower" x="51" y="52" width="28" height="28" transform="rotate(15 65 66)"/>
+          <use class="blossom--lavender" href="#mk-flower" x="7" y="55" width="20" height="20"/>
+          <use href="#mk-drop" x="61" y="7" width="14" height="24" transform="rotate(12 68 19)"/>
+          <use href="#mk-drop" x="26" y="54" width="16" height="19" transform="rotate(-14 34 63)"/>
+          <use href="#mk-bee" x="17" y="16" width="60" height="49" transform="rotate(-7 47 40)"/>
         </svg>
       </div>
     </article>
@@ -71,11 +86,13 @@
         <a class="link-arrow" href="{% url 'store:categories' %}">مشاهده دسته‌بندی‌ها {% include 'partials/icon.html' with kind='arrow' size='16' %}</a>
       </div>
       <div class="audience-card__art" aria-hidden="true">
-        <svg width="90" height="90" viewBox="0 0 64 64" fill="none">
-          <g color="#7CCBA2"><use href="#mk-sparkle" x="8" y="8" width="18" height="18"/></g>
-          <g color="#B396F2"><use href="#mk-flower" x="34" y="8" width="24" height="24"/></g>
-          <use href="#mk-drop" x="8" y="34" width="16" height="20"/>
-          <g transform="translate(64 0) scale(-1 1)"><use href="#mk-bee" x="6" y="20" width="42" height="34"/></g>
+        <svg width="84" height="84" viewBox="0 0 84 84" fill="none">
+          <use class="blossom--mint" href="#mk-flower" x="5" y="8" width="25" height="25" transform="rotate(14 17 20)"/>
+          <use class="blossom--lavender" href="#mk-flower" x="47" y="4" width="34" height="34" transform="rotate(-12 64 21)"/>
+          <use class="blossom--peach" href="#mk-flower" x="44" y="54" width="28" height="28"/>
+          <use href="#mk-drop" x="4" y="46" width="19" height="24" transform="rotate(-11 14 58)"/>
+          <use href="#mk-drop" x="26" y="57" width="12" height="21" transform="rotate(11 32 67)"/>
+          <g transform="translate(84 0) scale(-1 1)"><use href="#mk-bee" x="9" y="16" width="60" height="49" transform="rotate(-8 39 40)"/></g>
         </svg>
       </div>
     </article>
@@ -115,7 +132,13 @@
     <section class="collection-section" aria-labelledby="sale-title" data-reveal>
       <div class="sale-showcase">
         <div class="sale-copy">
-          <span><svg width="32" height="26" aria-hidden="true"><use href="#mk-bee"/></svg></span>
+          <div class="honey-decor-group sale-copy__decor" aria-hidden="true">
+            <svg class="honey-motif honey-motif--bee bee-flip"><use href="#mk-bee"/></svg>
+            <svg class="honey-motif honey-motif--flower blossom--blush honey-motif--lowered"><use href="#mk-flower"/></svg>
+            <svg class="honey-motif honey-motif--drop honey-motif--slender honey-motif--raised"><use href="#mk-drop"/></svg>
+            <svg class="honey-motif honey-motif--flower honey-motif--small blossom--peach"><use href="#mk-flower"/></svg>
+            <svg class="honey-motif honey-motif--drop honey-motif--small honey-motif--lowered"><use href="#mk-drop"/></svg>
+          </div>
           <h2 id="sale-title">همان انتخاب،<br>با قیمت تازه.</h2>
           <p>قیمت پیش از تخفیف، قیمت فعلی و میزان صرفه‌جویی را کنار هم ببینید.</p>
           <a class="btn-outline" href="{% url 'store:product_list' %}?discount_only=on">همه تخفیف‌ها</a>

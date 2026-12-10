@@ -1,22 +1,15 @@
 {# Friendly illustrated bee vignette for empty cart, empty search, empty lists, and 404/error states. #}
 <div class="bee-vignette{% if mood %} bee-vignette--{{ mood }}{% endif %}" aria-hidden="true" data-motion-watch>
   <span class="bee-vignette__halo"></span>
-  <svg class="bee-vignette__scene" width="116" height="84" viewBox="0 0 116 84" fill="none">
-    <g class="bee-vignette__hex" color="#E5940F">
-      <use href="#mk-hex" x="14" y="28" width="28" height="28"/>
-      <use href="#mk-hex" x="74" y="14" width="22" height="22"/>
-    </g>
-    <g class="bee-vignette__flower" color="{% if mood == 'error' %}#E88CA9{% elif mood == 'search' %}#B396F2{% else %}#F29BB5{% endif %}">
-      <use href="#mk-flower" x="74" y="42" width="26" height="26"/>
-    </g>
-    <g color="#F2A36B"><use href="#mk-flower" x="7" y="50" width="20" height="20"/></g>
-    <g class="bee-vignette__sparkle" color="#7CCBA2">
-      <use href="#mk-sparkle" x="22" y="10" width="15" height="15"/>
-    </g>
-    <use href="#mk-drop" x="92" y="34" width="14" height="17"/>
-    <use href="#mk-drop" x="97" y="57" width="11" height="13"/>
-    <g class="bee-vignette__bee">
-      <use href="#mk-bee" x="28" y="16" width="58" height="47"/>
-    </g>
+  <svg class="bee-vignette__scene" width="170" height="108" viewBox="0 0 170 108" fill="none">
+    <use color="#E5940F" href="#mk-hex" x="18" y="27" width="27" height="27"/>
+    <use class="blossom--mint" href="#mk-sparkle" x="36" y="9" width="19" height="19"/>
+    <use class="blossom--peach" href="#mk-flower" x="8" y="57" width="35" height="35" transform="rotate(-9 25 74)"/>
+    <use class="blossom--blush bee-vignette__flower" href="#mk-flower" x="103" y="57" width="44" height="44" transform="rotate(12 125 79)"/>
+    <use class="blossom--lavender" href="#mk-flower" x="124" y="20" width="28" height="28" transform="rotate(-18 138 34)"/>
+    <use href="#mk-drop" x="143" y="43" width="17" height="26" transform="rotate(12 151 56)"/>
+    <use href="#mk-drop" x="42" y="77" width="19" height="22" transform="rotate(-14 51 88)"/>
+    <use href="#mk-drop" x="112" y="8" width="12" height="19" transform="rotate(14 118 17)"/>
+    <use class="bee-vignette__bee honey-motif--glide" href="#mk-bee" x="37" y="11" width="93" height="76"/>
   </svg>
 </div>

@@ -12,9 +12,10 @@
       <stop offset="100%" stop-color="#EBF4FF" stop-opacity=".76"/>
     </linearGradient>
     <linearGradient id="mk-nectar-drop" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FDE49C"/>
-      <stop offset="55%" stop-color="#F5A623"/>
-      <stop offset="100%" stop-color="#D48208"/>
+      <stop offset="0%" stop-color="#FFF0B4"/>
+      <stop offset="44%" stop-color="#F7C148"/>
+      <stop offset="72%" stop-color="#F5A623"/>
+      <stop offset="100%" stop-color="#C9780B"/>
     </linearGradient>
 
     {# Cute rounded boutique bee (facing inline-start / left in RTL by default) #}
@@ -73,9 +74,10 @@
     </symbol>
 
     {# Glossy golden honey droplet #}
-    <symbol id="mk-drop" viewBox="0 0 28 34">
-      <path d="M14 3.2C19.5 10.6 23 15.6 23 20.8a9 9 0 1 1-18 0C5 15.6 8.5 10.6 14 3.2Z" fill="url(#mk-nectar-drop)" stroke="#C97E0B" stroke-width="1.3"/>
-      <path d="M10.2 19.6a4.4 4.4 0 0 0 3.6 4.6" fill="none" stroke="#FFFDF7" stroke-width="1.8" stroke-linecap="round"/>
+    <symbol id="mk-drop" viewBox="0 0 28 34" preserveAspectRatio="none">
+      <path d="M14.4 2.8C16.1 8.5 24 14.7 24 21.2a10 10 0 0 1-20 0c0-6.5 7.4-12.4 10.4-18.4Z" fill="url(#mk-nectar-drop)" stroke="#C97E0B" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M13 12.6c-2.7 3.4-4.4 5.7-4.4 8.4 0 2.1 1 3.7 2.7 4.7" fill="none" stroke="#FFFDF7" stroke-opacity=".82" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M15.1 28.1a7.5 7.5 0 0 0 5.6-4.1" fill="none" stroke="#FDE49C" stroke-opacity=".6" stroke-width="1.2" stroke-linecap="round"/>
     </symbol>
 
     {# Twinkling boutique sparkle #}
@@ -86,37 +88,19 @@
   </defs>
 </svg>
 
-<div class="bee-ambient-stage" data-bee-stage aria-hidden="true">
-  {# Ambient margin bee 1 (desktop whimsical + calm; mobile whimsical only) #}
-  <span class="bee-ambient-item bee-ambient-bee bee-ambient-bee--one" data-motion-watch>
-    <svg width="65" height="53"><use href="#mk-bee"/></svg>
-  </span>
-
-  {# Ambient margin bee 2 (desktop whimsical only) #}
-  <span class="bee-ambient-item bee-ambient-bee bee-ambient-bee--two bee-whimsical-only bee-desktop-only" data-motion-watch>
-    <svg width="55" height="45" class="bee-flip"><use href="#mk-bee"/></svg>
-  </span>
-
-  {# Floating and stationary accents behind the storefront content. #}
-  <span class="bee-ambient-item bee-drift bee-drift--hex-a" data-motion-watch>
-    <svg width="31" height="31"><use href="#mk-hex"/></svg>
-  </span>
-  <span class="bee-ambient-item bee-drift bee-drift--flower-a blossom--blush" data-motion-watch>
-    <svg width="38" height="38"><use href="#mk-flower"/></svg>
-  </span>
-  <span class="bee-ambient-item bee-ambient-flower blossom--peach bee-desktop-only">
-    <svg width="32" height="32"><use href="#mk-flower"/></svg>
-  </span>
-  <span class="bee-ambient-item bee-drift bee-drift--drop bee-whimsical-only bee-desktop-only" data-motion-watch>
-    <svg width="24" height="29"><use href="#mk-drop"/></svg>
-  </span>
-  <span class="bee-ambient-item bee-ambient-drop bee-desktop-only">
-    <svg width="22" height="27"><use href="#mk-drop"/></svg>
-  </span>
-  <span class="bee-ambient-item bee-drift bee-drift--petal bee-desktop-only" data-motion-watch>
-    <svg width="23" height="23"><use href="#mk-petal"/></svg>
-  </span>
-  <span class="bee-ambient-item bee-drift bee-drift--sparkle bee-whimsical-only bee-desktop-only" data-motion-watch>
-    <svg width="21" height="21"><use href="#mk-sparkle"/></svg>
-  </span>
+<div class="bee-ambient-stage" data-bee-stage aria-hidden="true" data-motion-watch>
+  <div class="bee-ambient-gutter">
+    <svg class="honey-motif honey-motif--drop honey-motif--slender"><use href="#mk-drop"/></svg>
+    <svg class="honey-motif honey-motif--flower blossom--lavender honey-motif--sway"><use href="#mk-flower"/></svg>
+    <svg class="honey-motif honey-motif--bee honey-motif--small bee-flip honey-motif--glide bee-whimsical-only"><use href="#mk-bee"/></svg>
+    <svg class="honey-motif honey-motif--accent blossom--peach"><use href="#mk-petal"/></svg>
+    <svg class="honey-motif honey-motif--flower honey-motif--small blossom--peach"><use href="#mk-flower"/></svg>
+  </div>
+  <div class="bee-ambient-gutter">
+    <svg class="honey-motif honey-motif--flower honey-motif--small blossom--mint"><use href="#mk-flower"/></svg>
+    <svg class="honey-motif honey-motif--bee honey-motif--glide"><use href="#mk-bee"/></svg>
+    <svg class="honey-motif honey-motif--drop honey-motif--drip"><use href="#mk-drop"/></svg>
+    <svg class="honey-motif honey-motif--flower blossom--blush"><use href="#mk-flower"/></svg>
+    <svg class="honey-motif honey-motif--drop honey-motif--slender bee-whimsical-only"><use href="#mk-drop"/></svg>
+  </div>
 </div>

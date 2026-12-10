@@ -9,14 +9,12 @@
     </ol>
   </nav>
   {% with cat=category.name|default:'' %}
-  <header class="page-heading"{% if 'بچ' in cat or 'کودک' in cat or 'نوزاد' in cat or 'دختر' in cat or 'پسر' in cat %} data-audience="kids"{% elif 'زن' in cat or 'بانو' in cat or 'مانتو' in cat or 'شومیز' in cat or 'شال' in cat or 'روسری' in cat %} data-audience="women"{% endif %}>
-    <span class="page-heading__decor" aria-hidden="true">
-      <svg class="blossom--blush" width="34" height="34"><use href="#mk-flower"/></svg>
-      <svg width="18" height="22"><use href="#mk-drop"/></svg>
-      <span class="text-[#E5940F]"><svg width="25" height="25"><use href="#mk-hex"/></svg></span>
-    </span>
-    <h1 class="section-title">{% if is_search %}{% if query %}نتایج جستجو برای «{{ query }}»{% else %}جستجوی محصولات{% endif %}{% else %}{{ category.name|default:'همه محصولات' }}{% endif %}</h1>
-    {% if category.description %}<p class="mt-3 max-w-2xl text-muted">{{ category.description }}</p>{% else %}<p class="section-note">رنگ و سایز دلخواهتان را پیدا کنید؛ قیمت و موجودی را پیش از خرید ببینید.</p>{% endif %}
+  <header class="page-heading page-heading--illustrated"{% if 'بچ' in cat or 'کودک' in cat or 'نوزاد' in cat or 'دختر' in cat or 'پسر' in cat %} data-audience="kids"{% elif 'زن' in cat or 'بانو' in cat or 'مانتو' in cat or 'شومیز' in cat or 'شال' in cat or 'روسری' in cat %} data-audience="women"{% endif %}>
+    <div class="page-heading__copy">
+      <h1 class="section-title">{% if is_search %}{% if query %}نتایج جستجو برای «{{ query }}»{% else %}جستجوی محصولات{% endif %}{% else %}{{ category.name|default:'همه محصولات' }}{% endif %}</h1>
+      {% if category.description %}<p class="mt-3 max-w-2xl text-muted">{{ category.description }}</p>{% else %}<p class="section-note">رنگ و سایز دلخواهتان را پیدا کنید؛ قیمت و موجودی را پیش از خرید ببینید.</p>{% endif %}
+    </div>
+    {% include 'partials/honey_heading_decor.html' %}
   </header>
   {% endwith %}
   <div class="catalog-layout">

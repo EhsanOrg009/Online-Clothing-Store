@@ -13,7 +13,7 @@
   <div class="product-card__body">
     <div class="flex items-center justify-between gap-2">
       <p class="product-card__cat text-xs text-muted">{{ product.category.name }}</p>
-      <span class="product-card__bee" aria-hidden="true"><svg width="20" height="16"><use href="#mk-bee"/></svg></span>
+      <svg class="product-card__bee honey-motif honey-motif--bee" aria-hidden="true" focusable="false"><use href="#mk-bee"/></svg>
     </div>
     <h3><a href="{% url 'store:product_detail' product.slug %}">{{ product.name }}</a></h3>
     <div class="product-card__price">

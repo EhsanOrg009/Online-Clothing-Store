@@ -6,7 +6,10 @@
 {{ colors_data|json_script:'colors-data' }}
 {{ variants_data|json_script:'variants-data' }}
 <div class="container-page py-8">
-  <nav class="breadcrumbs" aria-label="مسیر صفحه"><ol><li><a href="{% url 'store:home' %}">خانه</a></li><li aria-hidden="true">/</li><li><a href="{% url 'store:category' product.category.slug %}">{{ product.category.name }}</a></li><li aria-hidden="true">/</li><li aria-current="page">{{ product.name }}</li></ol></nav>
+  <div class="product-breadcrumbs">
+    <nav class="breadcrumbs" aria-label="مسیر صفحه"><ol><li><a href="{% url 'store:home' %}">خانه</a></li><li aria-hidden="true">/</li><li><a href="{% url 'store:category' product.category.slug %}">{{ product.category.name }}</a></li><li aria-hidden="true">/</li><li aria-current="page">{{ product.name }}</li></ol></nav>
+    {% include 'partials/honey_heading_decor.html' %}
+  </div>
   <div class="product-layout">
     <section class="product-gallery" aria-label="تصاویر محصول">
       <div class="gallery-main">

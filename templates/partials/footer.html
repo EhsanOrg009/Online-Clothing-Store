@@ -1,16 +1,36 @@
 {% load static shop_extras %}
 <div class="footer-wrap relative z-[1]">
-  <div class="container-page footer-meadow" aria-hidden="true">
-    <svg class="blossom--blush" width="36" height="36"><use href="#mk-flower"/></svg>
-    <svg class="footer-meadow__bee" width="64" height="52"><use href="#mk-bee"/></svg>
-    <svg width="24" height="29"><use href="#mk-drop"/></svg>
-    <svg class="blossom--peach bee-desktop-only" width="32" height="32"><use href="#mk-flower"/></svg>
-    <svg class="bee-flip bee-desktop-only" width="54" height="44"><use href="#mk-bee"/></svg>
-    <svg class="bee-desktop-only" width="20" height="24"><use href="#mk-drop"/></svg>
+  <div class="container-page footer-meadow honey-decor-row" aria-hidden="true" data-motion-watch>
+    <div class="honey-decor-group">
+      <svg class="honey-motif honey-motif--drop honey-motif--slender honey-motif--raised bee-desktop-only"><use href="#mk-drop"/></svg>
+      <svg class="honey-motif honey-motif--flower blossom--peach honey-motif--lowered"><use href="#mk-flower"/></svg>
+      <svg class="honey-motif honey-motif--bee bee-flip honey-motif--glide"><use href="#mk-bee"/></svg>
+      <svg class="honey-motif honey-motif--flower honey-motif--small blossom--blush honey-motif--raised"><use href="#mk-flower"/></svg>
+    </div>
+    <div class="honey-decor-group bee-desktop-only">
+      <svg class="honey-motif honey-motif--flower honey-motif--small blossom--lavender honey-motif--lowered"><use href="#mk-flower"/></svg>
+      <svg class="honey-motif honey-motif--drop honey-motif--raised honey-motif--drip"><use href="#mk-drop"/></svg>
+      <svg class="honey-motif honey-motif--bee honey-motif--small honey-motif--raised"><use href="#mk-bee"/></svg>
+      <svg class="honey-motif honey-motif--drop honey-motif--slender honey-motif--lowered"><use href="#mk-drop"/></svg>
+      <svg class="honey-motif honey-motif--flower blossom--mint honey-motif--lowered"><use href="#mk-flower"/></svg>
+    </div>
+    <div class="honey-decor-group">
+      <svg class="honey-motif honey-motif--flower honey-motif--small blossom--peach honey-motif--raised bee-desktop-only"><use href="#mk-flower"/></svg>
+      <svg class="honey-motif honey-motif--drop honey-motif--small honey-motif--lowered"><use href="#mk-drop"/></svg>
+      <svg class="honey-motif honey-motif--bee honey-motif--small"><use href="#mk-bee"/></svg>
+      <svg class="honey-motif honey-motif--flower blossom--blush honey-motif--lowered"><use href="#mk-flower"/></svg>
+      <svg class="honey-motif honey-motif--drop honey-motif--slender honey-motif--raised"><use href="#mk-drop"/></svg>
+    </div>
   </div>
   <div class="footer-drip" aria-hidden="true">
     <svg viewBox="0 0 1440 56" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M0 30C96 10 192 8 288 24C384 40 468 46 564 26C660 6 756 4 852 22C948 40 1044 46 1140 26C1236 8 1340 10 1440 24V56H0V30Z" fill="#F5A623" fill-opacity=".28"/>
+      <defs>
+        <linearGradient id="mk-footer-glaze" x2="0" y2="1">
+          <stop offset="0%" stop-color="#F7C148" stop-opacity=".54"/>
+          <stop offset="100%" stop-color="#D48208" stop-opacity=".18"/>
+        </linearGradient>
+      </defs>
+      <path d="M0 30C96 10 192 8 288 24C384 40 468 46 564 26C660 6 756 4 852 22C948 40 1044 46 1140 26C1236 8 1340 10 1440 24V56H0V30Z" fill="url(#mk-footer-glaze)"/>
       <path d="M0 36C120 14 240 12 360 28C480 44 600 44 720 24C840 6 960 10 1080 28C1200 46 1320 42 1440 22V56H0V36Z" fill="currentColor"/>
     </svg>
   </div>

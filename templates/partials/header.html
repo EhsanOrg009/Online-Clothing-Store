@@ -2,7 +2,12 @@
 <header class="shop-header">
   <div class="service-strip">
     <div class="container-page">
-      <p class="shipping-note">{% include 'partials/icon.html' with kind='honey-drop' size='15' %}<span>{% if FREE_SHIPPING_MIN_AMOUNT %}ارسال رایگان برای خرید از {{ FREE_SHIPPING_MIN_AMOUNT|currency }}{% else %}هزینه ارسال سفارش: {{ SHIPPING_FEE|currency }}{% endif %}</span></p>
+      <p class="shipping-note"><svg class="honey-motif honey-motif--drop" aria-hidden="true" focusable="false"><use href="#mk-drop"/></svg><span>{% if FREE_SHIPPING_MIN_AMOUNT %}ارسال رایگان برای خرید از {{ FREE_SHIPPING_MIN_AMOUNT|currency }}{% else %}هزینه ارسال سفارش: {{ SHIPPING_FEE|currency }}{% endif %}</span></p>
+      <div class="honey-decor-group service-strip__decor" aria-hidden="true">
+        <svg class="honey-motif honey-motif--flower blossom--peach"><use href="#mk-flower"/></svg>
+        <svg class="honey-motif honey-motif--drop honey-motif--slender"><use href="#mk-drop"/></svg>
+        <svg class="honey-motif honey-motif--flower honey-motif--small blossom--blush"><use href="#mk-flower"/></svg>
+      </div>
       <a href="tel:{{ STORE_PHONE }}">{% include 'partials/icon.html' with kind='phone' size='15' %} پشتیبانی <bdi dir="ltr">{{ STORE_PHONE }}</bdi></a>
     </div>
   </div>
@@ -10,7 +15,7 @@
     <a href="{% url 'store:home' %}" class="wordmark">
       <span class="brand-symbol">
         {% include 'partials/icon.html' with kind='brand' size='24' %}
-        <span class="brand-mini-bee" aria-hidden="true"><svg width="37" height="30"><use href="#mk-bee"/></svg></span>
+        <span class="brand-mini-bee" aria-hidden="true"><svg class="honey-motif honey-motif--bee"><use href="#mk-bee"/></svg></span>
       </span>
       <span>{{ STORE_NAME }}<small>کندوی پوشاک زنانه و کودک</small></span>
     </a>
