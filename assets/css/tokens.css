@@ -99,7 +99,7 @@
   --shop-kids-sheen: linear-gradient(135deg, #FFFDF8 0%, #FFEFE3 42%, #F1EBFF 76%, #E7F6EE 100%);
   --shop-women-sheen: linear-gradient(135deg, #FFFDF8 0%, #FFF3D6 46%, #FCE8EE 100%);
   --honeycomb-pattern-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66ZM28 98L0 82L0 50L28 66L56 50L56 82L28 98Z' fill='none' stroke='%23C98718' stroke-opacity='0.11' stroke-width='1.1'/%3E%3C/svg%3E");
-  --honeycomb-pattern-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66ZM28 98L0 82L0 50L28 66L56 50L56 82L28 98Z' fill='none' stroke='%23D9A462' stroke-opacity='0.32' stroke-width='1.6'/%3E%3C/svg%3E");
+  --honeycomb-pattern-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66ZM28 98L0 82L0 50L28 66L56 50L56 82L28 98Z' fill='none' stroke='%23F7C148' stroke-opacity='0.13' stroke-width='1.1'/%3E%3C/svg%3E");
   --honeycomb-pattern-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='110' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66ZM28 98L0 82L0 50L28 66L56 50L56 82L28 98Z' fill='none' stroke='%23D89620' stroke-opacity='0.085' stroke-width='1'/%3E%3C/svg%3E");
 
   /* Typography */

@@ -25,7 +25,7 @@
           {% for image in images %}<button type="button" data-gallery-src="{{ image.image.url }}" data-gallery-alt="{{ image.alt|default:product.name }}" aria-label="نمایش تصویر {{ forloop.counter }}" aria-pressed="{{ forloop.first|yesno:'true,false' }}"><img src="{{ image.image.url }}" alt="" width="128" height="160" loading="lazy"></button>{% endfor %}
         </div>
       {% endif %}
-      <p class="mt-2 text-xs text-paper">رنگ و سایز را در بخش انتخاب محصول بررسی کنید.</p>
+      <p class="mt-2 text-xs text-muted">رنگ و سایز را در بخش انتخاب محصول بررسی کنید.</p>
     </section>
     <section class="product-info" aria-labelledby="product-title">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -74,7 +74,7 @@
   </section>
   {% if related_products %}
   {% include 'partials/honey_divider.html' %}
-  <section class="collection-section"><div class="section-head section-head--inverse" data-reveal><div><h2 class="section-title">از همین دسته</h2><p class="section-note">انتخاب‌های دیگری برای مقایسه</p></div><a class="link-arrow" href="{% url 'store:category' product.category.slug %}">همه محصولات دسته {% include 'partials/icon.html' with kind='arrow' size='16' %}</a></div><div class="product-grid">{% for product in related_products %}{% include 'partials/product_card.html' %}{% endfor %}</div></section>{% endif %}
+  <section class="collection-section"><div class="section-head" data-reveal><div><h2 class="section-title">از همین دسته</h2><p class="section-note">انتخاب‌های دیگری برای مقایسه</p></div><a class="link-arrow" href="{% url 'store:category' product.category.slug %}">همه محصولات دسته {% include 'partials/icon.html' with kind='arrow' size='16' %}</a></div><div class="product-grid">{% for product in related_products %}{% include 'partials/product_card.html' %}{% endfor %}</div></section>{% endif %}
 </div>
 {% if images %}
 <dialog class="gallery-dialog" id="gallery-dialog" aria-labelledby="gallery-dialog-title">
