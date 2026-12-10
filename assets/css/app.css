@@ -140,8 +140,8 @@
 .animate-pulse-soft { animation: honey-pulse 1.8s var(--shop-ease) infinite; }
 @keyframes honey-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.92); } }
 
-/* Layer the color washes below the original tile across the storefront and footer. */
-body,.site-footer,.service-strip {
+/* Layer the color washes below the honeycomb tile across the storefront canvas and service strip. */
+body,.service-strip {
   background-color:var(--shop-honeycomb-bg);
   background-image:
     var(--honeycomb-pattern-dark),
@@ -191,25 +191,20 @@ body,.site-footer,.service-strip {
 .nav-service svg { color:var(--honey-deep); }
 .mobile-menu { display:none; }
 
-.footer-drip { display:block; width:100%; overflow:hidden; line-height:0; color:var(--shop-honeycomb-bg); }
+.footer-drip { display:block; width:100%; overflow:hidden; line-height:0; color:var(--shop-paper); }
 .footer-drip svg { display:block; width:100%; height:clamp(2.125rem, 4vw, 3.5rem); pointer-events:none; }
-.site-footer { margin-top:0; color:var(--honey-soft); border-top:0; }
-.site-footer h2 { color:var(--honey-bg); }
-.site-footer .wordmark { color:var(--honey-bg); }
-.site-footer .wordmark small { color:var(--honey-soft); }
-.site-footer :focus-visible { outline-color:var(--honey-accent-light); }
-.footer-intro { display:flex; align-items:center; justify-content:space-between; gap:var(--shop-space-6); padding-block:var(--shop-space-8); border-bottom:1px solid rgb(247 193 72 / .18); }
-.footer-top-btn { border-color:rgb(247 193 72 / .42); background:rgb(255 251 242 / .06); color:var(--honey-bg); }
-.footer-top-btn:hover { background:var(--honey-primary); border-color:var(--honey-primary); color:var(--honey-espresso); }
+.site-footer { margin-top:0; background:var(--shop-paper); color:var(--shop-ink); border-top:0; }
+.footer-intro { display:flex; align-items:center; justify-content:space-between; gap:var(--shop-space-6); padding-block:var(--shop-space-8); border-bottom:1px solid var(--shop-line); }
 .footer-columns { display:grid; grid-template-columns:2fr 1fr 1fr; gap:var(--shop-space-16); padding-block:var(--shop-space-10); font-size:var(--shop-text-sm); }
 .footer-columns nav { display:flex; flex-direction:column; gap:var(--shop-space-3); }
-.footer-columns h2 { font-size:var(--shop-text-base); margin-bottom:var(--shop-space-2); color:var(--honey-soft); font-weight:700; }
-.footer-columns a { color:#FBF3E4; transition:color var(--shop-fast) var(--shop-ease); }
-.footer-columns a:hover { color:var(--honey-bg); text-decoration:underline; }
+.footer-columns h2 { font-size:var(--shop-text-base); margin-bottom:var(--shop-space-2); font-weight:700; }
+.footer-columns p { color:var(--shop-secondary-text); }
+.footer-columns a { transition:color var(--shop-fast) var(--shop-ease); }
+.footer-columns a:hover { color:var(--shop-primary); text-decoration:underline; }
 .footer-contact { display:flex; gap:var(--shop-space-2); align-items:center; margin-top:var(--shop-space-3); }
-.footer-contact svg { color:var(--honey-accent); flex:none; }
+.footer-contact svg { color:var(--shop-primary); flex:none; }
 .footer-seal { display:inline-flex; padding:var(--shop-space-3); border-radius:var(--shop-radius); background:rgb(255 255 255 / .96); border:1px solid rgb(247 193 72 / .35); box-shadow:var(--shop-shadow); color:var(--honey-espresso); font-size:var(--shop-text-xs); }
-.footer-bottom { display:flex; justify-content:space-between; gap:var(--shop-space-4); padding-block:var(--shop-space-6); border-top:1px solid rgb(247 193 72 / .18); font-size:var(--shop-text-xs); }
+.footer-bottom { display:flex; justify-content:space-between; gap:var(--shop-space-4); padding-block:var(--shop-space-6); border-top:1px solid var(--shop-line); font-size:var(--shop-text-xs); color:var(--shop-secondary-text); }
 
 /* Editorial collection: real product photography frames a warm honey-kissed shopping brief. */
 .collection-hero { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); grid-template-rows:1fr auto; position:relative; isolation:isolate; min-height:560px; border-radius:var(--shop-radius-feature); overflow:hidden; background:var(--honey-soft); background-image:var(--honeycomb-pattern-light); background-size:56px 98px; border:1px solid var(--honey-line); box-shadow:var(--shop-shadow); }
